@@ -76,27 +76,20 @@
                     </span>
 
 
-                    <h1 class="fw-bold mt-2">
-
+                    <h1 class="fw-bold mt-2" th:text="${tituloProductos}">
                         Alimentos disponibles
-
                     </h1>
 
 
-                    <p
-                        class="text-secondary mb-0"
-                    >
-
-                        Encuentra productos disponibles
-                        y ayuda a reducir el desperdicio
-                        de alimentos.
-
+                    <p class="text-secondary mb-0" th:text="${descripcionProductos}">
+                        Encuentra productos disponibles y ayuda a reducir el desperdicio de alimentos.
                     </p>
 
                 </div>
 
 
                 <a
+                    th:if="${session.usuarioActual != null and (session.usuarioActual.rol == 'ADMIN' or session.usuarioActual.rol == 'ESTABLECIMIENTO')}"
                     th:href="@{/productos/nuevo}"
                     class="btn
                     btn-success
@@ -172,7 +165,7 @@
                                         name="nombre"
                                         class="form-control
                                         form-control-lg"
-                                        placeholder="Buscar productos..."
+                                        placeholder="Buscar por nombre de producto..."
                                         th:value="${busqueda}"
                                     >
 
@@ -424,6 +417,15 @@
 
 
 
+                            <div class="mb-2">
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                                        data-usd-equivalent th:attr="data-pen=${producto.precio}">
+                                    <i class="bi bi-currency-exchange me-1"></i>Ver equivalente aproximado en USD
+                                </button>
+                                <div class="small text-secondary d-none" data-usd-result aria-live="polite"></div>
+                            </div>
+
+
                             <!-- INFORMACIÓN -->
 
                             <div
@@ -525,10 +527,9 @@
 
 
                                 <div
-                                    class="d-flex
-                                    gap-2"
+                                    class="d-flex gap-2"
+                                    th:if="${session.usuarioActual != null and (session.usuarioActual.rol == 'ADMIN' or (session.usuarioActual.rol == 'ESTABLECIMIENTO' and producto.establecimientoRef.propietarioRef != null and session.usuarioActual.id == producto.establecimientoRef.propietarioRef.id))}"
                                 >
-
 
                                     <a
                                         th:href="@{/productos/editar/{id}(id=${producto.id})}"
@@ -625,9 +626,8 @@
 
 
                     <p class="text-secondary">
-
-                        Intenta realizar otra búsqueda.
-
+                        <span th:if="${busqueda != null and !busqueda.isBlank()}">Intenta cambiar el término de búsqueda.</span>
+                        <span th:unless="${busqueda != null and !busqueda.isBlank()}">Todavía no hay productos disponibles para mostrar.</span>
                     </p>
 
 
@@ -649,11 +649,14 @@
 
 
 
+    <script th:src="@{/js/tipo-cambio.js}"></script>
+
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     ></script>
 
 
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 
 </html>

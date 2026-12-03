@@ -32,6 +32,12 @@ public class FoodxEverDataInitializer implements ApplicationRunner {
     @Value("${foodxever.admin.password:}")
     private String adminPassword;
 
+    @Value("${foodxever.demo.email:}")
+    private String demoEmail;
+
+    @Value("${foodxever.demo.password:}")
+    private String demoPassword;
+
     public FoodxEverDataInitializer(RolRepository rolRepository,
                                     UsuarioRepository usuarioRepository,
                                     EstablecimientoRepository establecimientoRepository,
@@ -97,11 +103,17 @@ public class FoodxEverDataInitializer implements ApplicationRunner {
     }
 
     private void crearUsuarioDemo() {
-        if (usuarioRepository.count() > 0) return;
+        // Opcional: solo se crea si se proporcionan credenciales fuertes fuera del repositorio.
+        if (demoEmail == null || demoEmail.isBlank() || demoPassword == null || demoPassword.isBlank()) return;
+        String correo = demoEmail.trim().toLowerCase(java.util.Locale.ROOT);
+        if (usuarioRepository.existsByCorreoIgnoreCase(correo)) return;
+        if (demoPassword.length() < 8 || demoPassword.length() > 72) {
+            throw new IllegalStateException("FOODXEVER_DEMO_PASSWORD debe tener entre 8 y 72 caracteres.");
+        }
         Rol consumidor = rolRepository.findByNombreIgnoreCase("CONSUMIDOR")
                 .orElseThrow(() -> new IllegalStateException("No se encontró el rol CONSUMIDOR"));
-        Usuario demo = new Usuario(null, "Usuario Demo", "demo@foodxever.com",
-                passwordEncoder.encode("123456"), "CONSUMIDOR", null);
+        Usuario demo = new Usuario(null, "Usuario Demo", correo,
+                passwordEncoder.encode(demoPassword), "CONSUMIDOR", null);
         demo.setRolRef(consumidor);
         usuarioRepository.save(demo);
     }
@@ -180,13 +192,20 @@ public class FoodxEverDataInitializer implements ApplicationRunner {
 
     private void crearReservaDemo() {
         if (reservaRepository.count() > 0) return;
-        Producto producto = productoRepository.findAllByOrderByIdAsc().stream().findFirst()
-                .orElseThrow(() -> new IllegalStateException("No hay productos para la reserva de demostración"));
-        Usuario usuario = usuarioRepository.findByCorreoIgnoreCase("demo@foodxever.com").orElse(null);
+        String correoDemo = demoEmail == null || demoEmail.isBlank() ? "demo@foodxever.com" : demoEmail.trim();
+        Usuario usuario = usuarioRepository.findByCorreoIgnoreCase(correoDemo).orElse(null);
+        if (usuario == null) return; // Evita crear reservas huérfanas sin propietario.
+        Producto producto = productoRepository.findAllByOrderByIdAsc().stream()
+                .filter(p -> p.isActivo() && p.getStock() > 0)
+                .findFirst()
+                .orElse(null);
+        if (producto == null) return;
         Reserva reserva = new Reserva(null, producto.getId(), producto.getNombre(),
-                "Cliente Demo", 1, producto.getPrecio(), "Pendiente");
+                usuario.getNombre(), 1, producto.getPrecio(), "Pendiente");
         reserva.vincularProducto(producto);
-        if (usuario != null) reserva.setUsuarioRef(usuario);
+        reserva.setUsuarioRef(usuario);
+        producto.setStock(producto.getStock() - 1);
+        reserva.setInventarioDescontado(true);
         reservaRepository.save(reserva);
     }
 

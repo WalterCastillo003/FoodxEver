@@ -33,7 +33,9 @@ public class ProductoService {
         return productoRepository.findAllByOrderByIdAsc();
     }
 
+    @Transactional
     public Producto agregar(Producto producto) {
+        validarDatosBasicos(producto);
         prepararRelaciones(producto, null);
         if (producto.getImagen() == null || producto.getImagen().isBlank()) {
             producto.setImagen("/img/hero-foodxever.jpg");
@@ -62,10 +64,11 @@ public class ProductoService {
 
     @Transactional
     public boolean actualizar(Long id, Producto actualizado) {
-        Optional<Producto> existenteOpt = productoRepository.findById(id);
+        Optional<Producto> existenteOpt = productoRepository.findByIdConBloqueo(id);
         if (existenteOpt.isEmpty()) return false;
 
         Producto existente = existenteOpt.get();
+        validarDatosBasicos(actualizado);
         prepararRelaciones(actualizado, existente);
         existente.setNombre(actualizado.getNombre());
         existente.setCategoriaRef(actualizado.getCategoriaRef());
@@ -84,7 +87,7 @@ public class ProductoService {
 
     @Transactional
     public boolean eliminar(Long id) {
-        Optional<Producto> existenteOpt = productoRepository.findById(id);
+        Optional<Producto> existenteOpt = productoRepository.findByIdConBloqueo(id);
         if (existenteOpt.isEmpty()) return false;
 
         Producto producto = existenteOpt.get();
@@ -106,6 +109,24 @@ public class ProductoService {
 
     public long contarActivos() {
         return productoRepository.countByActivoTrue();
+    }
+
+
+    private void validarDatosBasicos(Producto producto) {
+        if (producto.getNombre() == null || producto.getNombre().isBlank()) {
+            throw new IllegalArgumentException("El nombre del producto es obligatorio.");
+        }
+        if (producto.getNombre().trim().length() > 140) {
+            throw new IllegalArgumentException("El nombre del producto no puede superar 140 caracteres.");
+        }
+        if (!Double.isFinite(producto.getPrecio()) || producto.getPrecio() < 0
+                || !Double.isFinite(producto.getPrecioOriginal()) || producto.getPrecioOriginal() < producto.getPrecio()) {
+            throw new IllegalArgumentException("El precio actual debe ser válido y no superar el precio original.");
+        }
+        if (producto.getStock() < 0) {
+            throw new IllegalArgumentException("El stock no puede ser negativo.");
+        }
+        producto.setNombre(producto.getNombre().trim());
     }
 
     private void prepararRelaciones(Producto producto, Producto existente) {

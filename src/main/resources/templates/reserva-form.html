@@ -28,6 +28,7 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
     >
 
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 
 
@@ -106,18 +107,9 @@
 
                             <!-- ERROR STOCK -->
 
-                            <div
-                                class="alert alert-danger"
-                                th:if="${param.error != null}"
-                            >
-
-                                <i
-                                    class="bi bi-exclamation-circle me-2"
-                                ></i>
-
-                                No fue posible realizar la operación.
-                                Comprueba el producto y la cantidad disponible.
-
+                            <div class="alert alert-danger" role="alert" th:if="${error}">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                <span th:text="${error}">No fue posible realizar la operación.</span>
                             </div>
 
 
@@ -150,6 +142,7 @@
                                             class="form-control"
                                             th:field="*{cliente}"
                                             placeholder="Nombre del cliente"
+                                            readonly
                                             required
                                         >
 
@@ -418,6 +411,8 @@
         document.addEventListener("DOMContentLoaded", () => cargarProductos(true));
     </script>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 
 </html>

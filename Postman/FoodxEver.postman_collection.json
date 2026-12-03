@@ -1,0 +1,301 @@
+{
+  "info": {
+    "_postman_id": "b41b7e9f-8ca1-4bb9-91b8-5e7f6ca62d77",
+    "name": "FoodxEver API REST",
+    "description": "Colección para demostrar el consumo de la API REST de FoodxEver desde Postman. Configura las variables de colección antes de ejecutar las peticiones protegidas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "productoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "cantidad",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "consumidorCorreo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "consumidorPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ultimaReservaId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Consultar productos disponibles",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "productos"
+          ]
+        },
+        "description": "Endpoint público. Devuelve productos activos que tienen stock disponible."
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Consultar establecimientos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/establecimientos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "establecimientos"
+          ]
+        },
+        "description": "Endpoint público. Devuelve los establecimientos activos."
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Consultar producto por ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/{{productoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "productos",
+            "{{productoId}}"
+          ]
+        },
+        "description": "Endpoint público. Cambia productoId por el ID de un producto con stock."
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Consultar tipo de cambio SUNAT",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tipo-cambio",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tipo-cambio"
+          ]
+        },
+        "description": "FoodxEver consulta endpoint.pe en el servidor. Requiere configurar FOODXEVER_API_TOKEN; el token no se envía desde Postman."
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Registrar reserva (CONSUMIDOR)",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{consumidorCorreo}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{consumidorPassword}}",
+              "type": "string"
+            },
+            {
+              "key": "showPassword",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productoId\": {{productoId}},\n  \"cantidad\": {{cantidad}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reservas"
+          ]
+        },
+        "description": "Requiere Basic Auth con una cuenta CONSUMIDOR. El servidor valida stock, calcula el total, guarda la reserva y descuenta inventario. Devuelve HTTP 201. Si MAIL_ENABLED=true, intenta enviar los avisos por correo."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La API creó la reserva', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  if (body.id) pm.environment.set('ultimaReservaId', String(body.id));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "06 - Consultar mis reservas (CONSUMIDOR)",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{consumidorCorreo}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{consumidorPassword}}",
+              "type": "string"
+            },
+            {
+              "key": "showPassword",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservas/mias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reservas",
+            "mias"
+          ]
+        },
+        "description": "Devuelve únicamente las reservas de la cuenta autenticada."
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Consultar una reserva por ID",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{consumidorCorreo}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{consumidorPassword}}",
+              "type": "string"
+            },
+            {
+              "key": "showPassword",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservas/{{ultimaReservaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reservas",
+            "{{ultimaReservaId}}"
+          ]
+        },
+        "description": "Solo el consumidor propietario de la reserva o ADMIN pueden consultar el detalle."
+      },
+      "response": []
+    }
+  ]
+}

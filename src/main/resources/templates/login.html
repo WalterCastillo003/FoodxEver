@@ -101,12 +101,10 @@
 
 
 
-                            <div
-                                class="alert alert-danger"
-                                th:if="${error}"
-                                th:text="${error}"
-                            >
-                            </div>
+                            <div class="alert alert-danger" th:if="${param.error}">Correo o contraseña incorrectos.</div>
+                            <div class="alert alert-success" th:if="${param.registro}">La cuenta se creó correctamente. Ya puedes iniciar sesión.</div>
+                            <div class="alert alert-info" th:if="${param.logout}">Has cerrado sesión correctamente.</div>
+                            <div class="alert alert-success" th:if="${param.activada}" th:text="${mensaje != null ? mensaje : 'Tu cuenta está activada. Ya puedes iniciar sesión.'}"></div>
 
 
 
@@ -155,7 +153,6 @@
                                         id="contrasena"
                                         name="contrasena"
                                         class="form-control"
-                                        minlength="6"
                                         required
                                     >
 
@@ -209,28 +206,6 @@
                             </p>
 
 
-                            <div
-                                class="alert alert-light
-                                border mt-4 mb-0"
-                            >
-
-                                <small>
-
-                                    <strong>
-                                        Cuenta de prueba:
-                                    </strong>
-
-                                    <br>
-
-                                    demo@foodxever.com
-
-                                    <br>
-
-                                    Contraseña: 123456
-
-                                </small>
-
-                            </div>
 
 
                         </div>
@@ -246,6 +221,8 @@
     </main>
 
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 
 </html>

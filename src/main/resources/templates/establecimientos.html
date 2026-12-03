@@ -195,6 +195,7 @@
 
 
                 <a
+                    th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN'}"
                     th:href="@{/establecimientos/nuevo}"
                     class="btn btn-success btn-lg"
                 >
@@ -220,6 +221,11 @@
     <main class="py-5">
 
         <div class="container">
+
+            <div th:if="${mensaje}" class="alert alert-success" role="alert" th:text="${mensaje}"></div>
+            <div th:if="${correoInfo}" class="alert alert-info" role="alert" th:text="${correoInfo}"></div>
+            <div th:if="${advertenciaCorreo}" class="alert alert-warning" role="alert" th:text="${advertenciaCorreo}"></div>
+            <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
 
 
             <!-- BUSCADOR -->
@@ -427,6 +433,7 @@
 
 
                                             <a
+                                                th:if="${session.usuarioActual != null and (session.usuarioActual.rol == 'ADMIN' or (session.usuarioActual.rol == 'ESTABLECIMIENTO' and establecimiento.propietarioRef != null and session.usuarioActual.id == establecimiento.propietarioRef.id))}"
                                                 th:href="@{/establecimientos/editar/{id}(id=${establecimiento.id})}"
                                                 class="btn
                                                 btn-outline-success
@@ -442,7 +449,21 @@
                                             </a>
 
 
+                                            <span th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN' and establecimiento.propietarioRef != null and establecimiento.propietarioRef.habilitado}"
+                                                  class="badge text-bg-success align-self-center">Cuenta activa</span>
+
                                             <form
+                                                th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN' and (establecimiento.propietarioRef == null or !establecimiento.propietarioRef.habilitado)}"
+                                                th:action="@{/establecimientos/{id}/cuenta(id=${establecimiento.id})}"
+                                                method="post">
+                                                <button type="submit" class="btn btn-outline-primary btn-sm"
+                                                        th:text="${establecimiento.propietarioRef == null ? 'Crear cuenta y enviar activación' : 'Reenviar activación'}">
+                                                    Crear cuenta
+                                                </button>
+                                            </form>
+
+                                            <form
+                                                th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN'}"
                                                 th:action="@{/establecimientos/eliminar/{id}(id=${establecimiento.id})}"
                                                 method="post"
                                                 onsubmit="return confirm('¿Deseas eliminar este establecimiento?');"
@@ -530,6 +551,7 @@
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     ></script>
 
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 
 </html>

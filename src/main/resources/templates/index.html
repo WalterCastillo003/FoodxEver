@@ -43,7 +43,7 @@
 </head>
 
 
-<body>
+<body class="home-page">
 
 
     <!-- =====================================
@@ -170,7 +170,7 @@
 
                     <!-- ESTADÍSTICAS -->
 
-                    <li class="nav-item">
+                    <li class="nav-item" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN'}">
 
                         <a
                             class="nav-link"
@@ -333,28 +333,9 @@
 
 
                             <div>
-
-                                <small
-                                    class="text-secondary"
-                                >
-                                    Oferta disponible
-                                </small>
-
-
-                                <h5
-                                    class="mb-0 fw-bold"
-                                >
-                                    Pack sorpresa
-                                </h5>
-
-
-                                <span
-                                    class="text-success
-                                    fw-semibold"
-                                >
-                                    S/ 8.90
-                                </span>
-
+                                <small class="text-secondary">Ofertas con stock</small>
+                                <h5 class="mb-1 fw-bold" th:text="|${totalProductosDisponibles} productos disponibles|">Productos disponibles</h5>
+                                <a th:href="@{/productos}" class="small text-success fw-semibold text-decoration-none">Explorar ahora <i class="bi bi-arrow-right"></i></a>
                             </div>
 
 
@@ -567,747 +548,124 @@
 
 
 
-    <!-- =====================================
-         OFERTAS DESTACADAS
-    ====================================== -->
-
-    <section class="py-5">
-
+    <!-- OFERTAS DESTACADAS: datos reales del catálogo -->
+    <section class="py-5 fx-section">
         <div class="container py-4">
-
-
-            <!-- ENCABEZADO -->
-
-            <div
-                class="d-flex
-                flex-column
-                flex-md-row
-                justify-content-between
-                align-items-md-end
-                mb-4"
-            >
-
-
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
                 <div>
-
-
-                    <span
-                        class="section-label"
-                    >
-                        DISPONIBLES HOY
-                    </span>
-
-
-                    <h2
-                        class="fw-bold mt-2"
-                    >
-                        Alimentos destacados
-                    </h2>
-
-
-                    <p
-                        class="text-secondary
-                        mb-md-0"
-                    >
-
-                        Algunas oportunidades
-                        disponibles en FoodxEver.
-
-                    </p>
-
-
+                    <span class="section-label">DISPONIBLES EN FOODXEVER</span>
+                    <h2 class="fw-bold mt-2 mb-2">Ofertas para aprovechar hoy</h2>
+                    <p class="text-secondary mb-0">Productos publicados por establecimientos activos, con existencias disponibles.</p>
                 </div>
-
-
-
-                <a
-                    th:href="@{/productos}"
-                    class="btn
-                    btn-outline-success"
-                >
-
-                    Ver todos
-
-                    <i
-                        class="bi
-                        bi-arrow-right
-                        ms-1"
-                    ></i>
-
+                <a th:href="@{/productos}" class="btn btn-outline-success">
+                    Explorar catálogo <i class="bi bi-arrow-right ms-1"></i>
                 </a>
-
-
             </div>
 
-
-
-            <!-- PRODUCTOS -->
-
-            <div class="row g-4">
-
-
-                <!-- =================================
-                     PRODUCTO 1
-                ================================== -->
-
-                <div
-                    class="col-md-6 col-lg-4"
-                >
-
-                    <div
-                        class="card
-                        food-card
-                        h-100"
-                    >
-
-
-                        <div
-                            class="position-relative"
-                        >
-
-
-                            <img
-                                th:src="@{/img/panaderia.jpg}"
-                                class="card-img-top food-image"
-                                alt="Pack sorpresa de panadería"
-                            >
-
-
-                            <span
-                                class="discount-badge"
-                            >
-                                -60%
-                            </span>
-
-
+            <div class="row g-4" th:if="${!#lists.isEmpty(productosDestacados)}">
+                <div class="col-md-6 col-xl-4" th:each="producto : ${productosDestacados}">
+                    <article class="card food-card fx-product-card h-100">
+                        <div class="position-relative overflow-hidden">
+                            <img th:src="${producto.imagen}" th:alt="${producto.nombre}"
+                                 class="card-img-top food-image" loading="lazy" decoding="async">
+                            <span class="badge rounded-pill text-bg-success position-absolute top-0 start-0 m-3">Disponible</span>
+                            <span th:if="${producto.precioOriginal > producto.precio and producto.precioOriginal > 0}"
+                                  class="discount-badge"
+                                  th:text="'−' + ${#numbers.formatDecimal(((producto.precioOriginal - producto.precio) / producto.precioOriginal) * 100, 1, 0)} + '%'">−20%</span>
                         </div>
-
-
-
-                        <div class="card-body">
-
-
-                            <span
-                                class="text-success
-                                small
-                                fw-semibold"
-                            >
-                                PANADERÍA
-                            </span>
-
-
-                            <h5
-                                class="card-title
-                                mt-1"
-                            >
-
-                                Pack sorpresa de panadería
-
-                            </h5>
-
-
-                            <p
-                                class="text-secondary
-                                small"
-                            >
-                                Panadería San Miguel
-                            </p>
-
-
-
-                            <div
-                                class="d-flex
-                                align-items-center
-                                gap-2 mb-3"
-                            >
-
-
-                                <span
-                                    class="food-price"
-                                >
-                                    S/ 8.90
-                                </span>
-
-
-                                <span
-                                    class="text-decoration-line-through
-                                    text-secondary"
-                                >
-                                    S/ 22.00
-                                </span>
-
-
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="category-label" th:text="${producto.categoria}">Categoría</span>
+                                <span class="availability available" th:text="${producto.stock + ' disponibles'}">Disponibles</span>
                             </div>
-
-
-
-                            <div
-                                class="d-flex
-                                justify-content-between
-                                align-items-center"
-                            >
-
-
-                                <span
-                                    class="small
-                                    text-secondary"
-                                >
-
-                                    <i
-                                        class="bi bi-clock"
-                                    ></i>
-
-                                    7:00 PM - 9:00 PM
-
-                                </span>
-
-
-
-                                <a
-                                    th:href="@{/productos/detalle/1}"
-                                    class="btn
-                                    btn-success
-                                    btn-sm"
-                                >
-                                    Ver
-                                </a>
-
-
+                            <h3 class="h5 fw-bold mb-2" th:text="${producto.nombre}">Producto</h3>
+                            <p class="small text-secondary mb-2" th:text="${producto.establecimientoNombre}">Establecimiento</p>
+                            <p class="text-secondary small flex-grow-1 mb-3"
+                               th:text="${producto.descripcion != null and !#strings.isEmpty(producto.descripcion) ? producto.descripcion : 'Consulta los detalles de esta oferta.'}">Descripción</p>
+                            <div class="d-flex align-items-baseline flex-wrap gap-2 mb-3">
+                                <span class="food-price" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precio, 1, 2)}">S/ 0.00</span>
+                                <span th:if="${producto.precioOriginal > producto.precio}"
+                                      class="small text-secondary text-decoration-line-through"
+                                      th:text="'S/ ' + ${#numbers.formatDecimal(producto.precioOriginal, 1, 2)}">S/ 0.00</span>
                             </div>
-
-
+                            <a th:href="@{/productos/detalle/{id}(id=${producto.id})}" class="btn btn-success w-100 mt-auto">
+                                Ver oferta <i class="bi bi-arrow-up-right ms-1"></i>
+                            </a>
                         </div>
-
-
-                    </div>
-
+                    </article>
                 </div>
-
-
-
-                <!-- =================================
-                     PRODUCTO 2
-                ================================== -->
-
-                <div
-                    class="col-md-6 col-lg-4"
-                >
-
-                    <div
-                        class="card
-                        food-card
-                        h-100"
-                    >
-
-
-                        <div
-                            class="position-relative"
-                        >
-
-
-                            <img
-                                th:src="@{/img/postres.jpg}"
-                                class="card-img-top food-image"
-                                alt="Pack de postres"
-                            >
-
-
-                            <span
-                                class="discount-badge"
-                            >
-                                -50%
-                            </span>
-
-
-                        </div>
-
-
-
-                        <div class="card-body">
-
-
-                            <span
-                                class="text-success
-                                small
-                                fw-semibold"
-                            >
-                                CAFETERÍA
-                            </span>
-
-
-                            <h5
-                                class="card-title
-                                mt-1"
-                            >
-
-                                Pack de postres del día
-
-                            </h5>
-
-
-                            <p
-                                class="text-secondary
-                                small"
-                            >
-                                Café Central
-                            </p>
-
-
-
-                            <div
-                                class="d-flex
-                                align-items-center
-                                gap-2 mb-3"
-                            >
-
-
-                                <span
-                                    class="food-price"
-                                >
-                                    S/ 12.00
-                                </span>
-
-
-                                <span
-                                    class="text-decoration-line-through
-                                    text-secondary"
-                                >
-                                    S/ 24.00
-                                </span>
-
-
-                            </div>
-
-
-
-                            <div
-                                class="d-flex
-                                justify-content-between
-                                align-items-center"
-                            >
-
-
-                                <span
-                                    class="small
-                                    text-secondary"
-                                >
-
-                                    <i
-                                        class="bi bi-clock"
-                                    ></i>
-
-                                    8:00 PM - 9:30 PM
-
-                                </span>
-
-
-
-                                <a
-                                    th:href="@{/productos/detalle/2}"
-                                    class="btn
-                                    btn-success
-                                    btn-sm"
-                                >
-                                    Ver
-                                </a>
-
-
-                            </div>
-
-
-                        </div>
-
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- =================================
-                     PRODUCTO 3
-                ================================== -->
-
-                <div
-                    class="col-md-6 col-lg-4"
-                >
-
-                    <div
-                        class="card
-                        food-card
-                        h-100"
-                    >
-
-
-                        <div
-                            class="position-relative"
-                        >
-
-
-                            <img
-                                th:src="@{/img/pizza.jpg}"
-                                class="card-img-top food-image"
-                                alt="Pizza del día"
-                            >
-
-
-                            <span
-                                class="discount-badge"
-                            >
-                                -45%
-                            </span>
-
-
-                        </div>
-
-
-
-                        <div class="card-body">
-
-
-                            <span
-                                class="text-success
-                                small
-                                fw-semibold"
-                            >
-                                RESTAURANTE
-                            </span>
-
-
-                            <h5
-                                class="card-title
-                                mt-1"
-                            >
-
-                                Pizza del día
-
-                            </h5>
-
-
-                            <p
-                                class="text-secondary
-                                small"
-                            >
-                                Pizza House
-                            </p>
-
-
-
-                            <div
-                                class="d-flex
-                                align-items-center
-                                gap-2 mb-3"
-                            >
-
-
-                                <span
-                                    class="food-price"
-                                >
-                                    S/ 16.90
-                                </span>
-
-
-                                <span
-                                    class="text-decoration-line-through
-                                    text-secondary"
-                                >
-                                    S/ 30.00
-                                </span>
-
-
-                            </div>
-
-
-
-                            <div
-                                class="d-flex
-                                justify-content-between
-                                align-items-center"
-                            >
-
-
-                                <span
-                                    class="small
-                                    text-secondary"
-                                >
-
-                                    <i
-                                        class="bi bi-clock"
-                                    ></i>
-
-                                    9:00 PM - 10:00 PM
-
-                                </span>
-
-
-
-                                <a
-                                    th:href="@{/productos/detalle/3}"
-                                    class="btn
-                                    btn-success
-                                    btn-sm"
-                                >
-                                    Ver
-                                </a>
-
-
-                            </div>
-
-
-                        </div>
-
-
-                    </div>
-
-                </div>
-
-
             </div>
 
-
+            <div class="fx-empty-state" th:if="${#lists.isEmpty(productosDestacados)}">
+                <div class="fx-empty-icon"><i class="bi bi-bag-heart"></i></div>
+                <h3 class="h5 fw-bold">Aún no hay ofertas disponibles</h3>
+                <p class="text-secondary mb-3">Vuelve pronto o consulta el catálogo para descubrir nuevas publicaciones.</p>
+                <a th:href="@{/productos}" class="btn btn-outline-success">Ver catálogo</a>
+            </div>
         </div>
-
     </section>
 
 
-
-    <!-- =====================================
-         ACCESOS A MÓDULOS
-    ====================================== -->
-
-    <section
-        class="py-5 bg-light"
-    >
-
+    <!-- ACCESOS RÁPIDOS SEGÚN EL TIPO DE CUENTA -->
+    <section class="py-5 bg-light">
         <div class="container py-4">
-
-
-            <div
-                class="text-center mb-5"
-            >
-
-                <span class="section-label">
-                    PLATAFORMA
-                </span>
-
-
-                <h2 class="fw-bold mt-2">
-
-                    Gestiona FoodxEver
-
-                </h2>
-
-
-                <p class="text-secondary">
-
-                    Accede rápidamente a los
-                    principales módulos del sistema.
-
-                </p>
-
+            <div class="text-center mb-5">
+                <span class="section-label">TU ESPACIO EN FOODXEVER</span>
+                <h2 class="fw-bold mt-2">¿Qué te gustaría hacer?</h2>
+                <p class="text-secondary mb-0">Encuentra el acceso adecuado según lo que necesitas.</p>
             </div>
-
-
-
-            <div class="row g-4">
-
-
-                <!-- PRODUCTOS -->
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div
-                        class="step-card h-100"
-                    >
-
-                        <div class="step-icon">
-
-                            <i
-                                class="bi bi-bag"
-                            ></i>
-
-                        </div>
-
-
-                        <h5 class="fw-bold">
-
-                            Productos
-
-                        </h5>
-
-
-                        <p class="text-secondary">
-
-                            Registra, consulta,
-                            modifica y elimina productos.
-
-                        </p>
-
-
-                        <a
-                            th:href="@{/productos}"
-                            class="btn
-                            btn-outline-success"
-                        >
-                            Ir a productos
-                        </a>
-
-
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-6 col-lg-4">
+                    <div class="step-card h-100">
+                        <div class="step-icon"><i class="bi bi-bag-heart"></i></div>
+                        <h3 class="h5 fw-bold" th:text="${session.usuarioActual != null and session.usuarioActual.rol == 'ESTABLECIMIENTO' ? 'Mis productos' : (session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN' ? 'Gestión de productos' : 'Explorar ofertas')}">Explorar ofertas</h3>
+                        <p class="text-secondary" th:text="${session.usuarioActual != null and session.usuarioActual.rol == 'ESTABLECIMIENTO' ? 'Administra las ofertas y el inventario de tu negocio.' : (session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN' ? 'Revisa y administra las publicaciones de todos los negocios.' : 'Descubre alimentos disponibles y reserva lo que necesitas.')}">Descubre alimentos disponibles y reserva lo que necesitas.</p>
+                        <a th:href="@{/productos}" class="btn btn-outline-success" th:text="${session.usuarioActual != null and session.usuarioActual.rol == 'ESTABLECIMIENTO' ? 'Gestionar mis productos' : (session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN' ? 'Gestionar productos' : 'Ver productos')}">Ver productos</a>
                     </div>
-
                 </div>
-
-
-
-                <!-- ESTABLECIMIENTOS -->
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div
-                        class="step-card h-100"
-                    >
-
-                        <div class="step-icon">
-
-                            <i
-                                class="bi bi-shop-window"
-                            ></i>
-
-                        </div>
-
-
-                        <h5 class="fw-bold">
-
-                            Establecimientos
-
-                        </h5>
-
-
-                        <p class="text-secondary">
-
-                            Administra los negocios
-                            registrados en FoodxEver.
-
-                        </p>
-
-
-                        <a
-                            th:href="@{/establecimientos}"
-                            class="btn
-                            btn-outline-success"
-                        >
-                            Ver establecimientos
-                        </a>
-
-
+                <div class="col-md-6 col-lg-4">
+                    <div class="step-card h-100">
+                        <div class="step-icon"><i class="bi bi-shop"></i></div>
+                        <h3 class="h5 fw-bold">Conocer establecimientos</h3>
+                        <p class="text-secondary">Encuentra negocios participantes y revisa su información.</p>
+                        <a th:href="@{/establecimientos}" class="btn btn-outline-success">Ver establecimientos</a>
                     </div>
-
                 </div>
-
-
-
-                <!-- RESERVAS -->
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div
-                        class="step-card h-100"
-                    >
-
-                        <div class="step-icon">
-
-                            <i
-                                class="bi
-                                bi-bookmark-check"
-                            ></i>
-
-                        </div>
-
-
-                        <h5 class="fw-bold">
-
-                            Reservas
-
-                        </h5>
-
-
-                        <p class="text-secondary">
-
-                            Crea reservas y
-                            administra sus estados.
-
-                        </p>
-
-
-                        <a
-                            th:href="@{/reservas}"
-                            class="btn
-                            btn-outline-success"
-                        >
-                            Ver reservas
-                        </a>
-
-
+                <div class="col-md-6 col-lg-4" th:if="${session.usuarioActual == null}">
+                    <div class="step-card h-100">
+                        <div class="step-icon"><i class="bi bi-person-plus"></i></div>
+                        <h3 class="h5 fw-bold">Crear una cuenta</h3>
+                        <p class="text-secondary">Regístrate como consumidor para reservar y seguir tus pedidos.</p>
+                        <a th:href="@{/registro}" class="btn btn-success">Registrarme</a>
                     </div>
-
                 </div>
-
-
-
-                <!-- ESTADÍSTICAS -->
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div
-                        class="step-card h-100"
-                    >
-
-                        <div class="step-icon">
-
-                            <i
-                                class="bi
-                                bi-bar-chart-line"
-                            ></i>
-
-                        </div>
-
-
-                        <h5 class="fw-bold">
-
-                            Estadísticas
-
-                        </h5>
-
-
-                        <p class="text-secondary">
-
-                            Consulta los gráficos
-                            e indicadores del sistema.
-
-                        </p>
-
-
-                        <a
-                            th:href="@{/estadisticas}"
-                            class="btn
-                            btn-outline-success"
-                        >
-                            Ver estadísticas
-                        </a>
-
-
+                <div class="col-md-6 col-lg-4" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'CONSUMIDOR'}">
+                    <div class="step-card h-100">
+                        <div class="step-icon"><i class="bi bi-bookmark-check"></i></div>
+                        <h3 class="h5 fw-bold">Mis reservas</h3>
+                        <p class="text-secondary">Consulta tus reservas pendientes, completadas o canceladas.</p>
+                        <a th:href="@{/reservas}" class="btn btn-success">Consultar reservas</a>
                     </div>
-
                 </div>
-
-
+                <div class="col-md-6 col-lg-4" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ESTABLECIMIENTO'}">
+                    <div class="step-card h-100">
+                        <div class="step-icon"><i class="bi bi-speedometer2"></i></div>
+                        <h3 class="h5 fw-bold">Panel de mi negocio</h3>
+                        <p class="text-secondary">Revisa tus productos, inventario y reservas recientes.</p>
+                        <a th:href="@{/establecimientos/mi-panel}" class="btn btn-success">Abrir mi panel</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN'}">
+                    <div class="step-card h-100">
+                        <div class="step-icon"><i class="bi bi-grid-1x2"></i></div>
+                        <h3 class="h5 fw-bold">Administración</h3>
+                        <p class="text-secondary">Gestiona usuarios, catálogos, horarios y actividad general.</p>
+                        <a th:href="@{/administracion}" class="btn btn-success">Abrir administración</a>
+                    </div>
+                </div>
             </div>
-
-
         </div>
-
     </section>
-
 
 
     <!-- =====================================
@@ -1350,7 +708,7 @@
                         class="display-6 fw-bold"
                     >
 
-                        Cada alimento rescatado cuenta.
+                        Cada reserva completada cuenta.
 
                     </h2>
 
@@ -1360,11 +718,7 @@
                         class="mb-0 opacity-75"
                     >
 
-                        FoodxEver busca reducir el
-                        desperdicio de alimentos
-                        mientras genera beneficios
-                        para consumidores y
-                        establecimientos.
+                        Los indicadores reflejan datos registrados en la plataforma: unidades de reservas completadas, establecimientos activos y productos que todavía tienen stock.
 
                     </p>
 
@@ -1391,21 +745,14 @@
                                 class="impact-number"
                             >
 
-                                <span
-                                    class="counter"
-                                    data-target="1250"
-                                >
-                                    0
-                                </span>
-
-                                +
+                                <span class="counter" th:attr="data-target=${totalUnidadesRescatadas}" th:text="${totalUnidadesRescatadas}">0</span>
 
                             </div>
 
 
                             <small>
 
-                                Alimentos rescatados
+                                Unidades entregadas
 
                             </small>
 
@@ -1421,21 +768,14 @@
                                 class="impact-number"
                             >
 
-                                <span
-                                    class="counter"
-                                    data-target="45"
-                                >
-                                    0
-                                </span>
-
-                                +
+                                <span class="counter" th:attr="data-target=${totalEstablecimientosActivos}" th:text="${totalEstablecimientosActivos}">0</span>
 
                             </div>
 
 
                             <small>
 
-                                Establecimientos
+                                Establecimientos activos
 
                             </small>
 
@@ -1451,21 +791,14 @@
                                 class="impact-number"
                             >
 
-                                <span
-                                    class="counter"
-                                    data-target="800"
-                                >
-                                    0
-                                </span>
-
-                                +
+                                <span class="counter" th:attr="data-target=${totalProductosDisponibles}" th:text="${totalProductosDisponibles}">0</span>
 
                             </div>
 
 
                             <small>
 
-                                Usuarios
+                                Productos disponibles
 
                             </small>
 
@@ -1593,7 +926,7 @@
                         text-secondary"
                     >
 
-                        Rescata. Ahorra. Aprovecha.
+                        Aprovecha alimentos. Reduce desperdicio.
 
                     </small>
 

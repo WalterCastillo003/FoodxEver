@@ -58,6 +58,13 @@ public class ResenaService {
                 .toList();
     }
 
+    public List<Reserva> listarReservasCompletadasDisponiblesPorUsuario(Long usuarioId) {
+        return reservaRepository.findByUsuarioRef_IdOrderByIdDesc(usuarioId).stream()
+                .filter(r -> "Completada".equalsIgnoreCase(r.getEstado()))
+                .filter(r -> !resenaRepository.existsByReserva_Id(r.getId()))
+                .toList();
+    }
+
     @Transactional
     public Resena crear(Long usuarioId, Long establecimientoId, Long reservaId,
                         int calificacion, String comentario) {
@@ -67,7 +74,16 @@ public class ResenaService {
         Establecimiento establecimiento = establecimientoRepository.findById(establecimientoId)
                 .filter(Establecimiento::isActivo)
                 .orElseThrow(() -> new IllegalArgumentException("Selecciona un establecimiento activo."));
+        if (reservaId == null) {
+            throw new IllegalArgumentException("Para registrar una reseña debes seleccionar una reserva completada.");
+        }
         Reserva reserva = obtenerReservaYValidarVinculo(reservaId, establecimientoId, null);
+        if (reserva.getUsuarioRef() == null || !Objects.equals(reserva.getUsuarioRef().getId(), usuarioId)) {
+            throw new IllegalArgumentException("Solo puedes reseñar una reserva realizada desde tu cuenta.");
+        }
+        if (!"Completada".equalsIgnoreCase(reserva.getEstado())) {
+            throw new IllegalArgumentException("Solo puedes reseñar una reserva completada.");
+        }
 
         Resena resena = new Resena();
         resena.setUsuario(usuario);

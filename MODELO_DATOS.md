@@ -5,7 +5,7 @@ La base de datos contiene **11 tablas**. Las tablas de operación se usan desde 
 | N.º | Tabla | Propósito y relaciones |
 |---:|---|---|
 | 1 | `roles` | Catálogo de roles. Un rol puede estar asignado a muchos usuarios. |
-| 2 | `usuarios` | Cuentas registradas; referencia a `roles`. Puede vincularse a reservas y ser propietario de un establecimiento. |
+| 2 | `usuarios` | Cuentas registradas; referencia a `roles`. Puede vincularse a reservas y ser propietario de un establecimiento. Incluye `habilitado` y los campos de hash/vencimiento del token de activación para cuentas de establecimientos. |
 | 3 | `establecimientos` | Locales que publican productos; puede referenciar a un usuario propietario. |
 | 4 | `categorias` | Categorías de alimentos y tipo de establecimiento compatible. |
 | 5 | `productos` | Precio, stock, imagen, horario, estado; referencia a `categorias` y `establecimientos`. |
@@ -45,6 +45,10 @@ Ambas aparecen en `/consultas` y admiten filtrar por establecimiento.
 ## Nota de alcance
 
 La interfaz incorpora CRUD para diez tablas: usuarios, roles, establecimientos, categorías, productos, reservas, métodos de pago, pagos, reseñas y horarios de recojo. La undécima tabla, `historial_reservas`, es una bitácora automática de auditoría y se consulta en modo de solo lectura. Las restricciones de integridad impiden eliminar registros que todavía estén relacionados con datos operativos.
+
+## Cuentas de establecimientos
+
+Al crear un establecimiento, el administrador registra el correo del responsable. FoodxEver crea un usuario con rol `ESTABLECIMIENTO`, lo vincula mediante `establecimientos.propietario_id` y mantiene la cuenta deshabilitada hasta que el responsable usa el enlace de activación enviado por correo y establece una contraseña. El token se guarda como hash, es de un solo uso y vence en 24 horas. Los registros antiguos sin propietario se pueden habilitar desde la lista de establecimientos.
 
 ## Operaciones administrativas
 

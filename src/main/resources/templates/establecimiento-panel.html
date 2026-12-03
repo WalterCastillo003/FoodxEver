@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi negocio | FoodxEver</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('mi-negocio')}"></nav>
+<main class="container py-5">
+    <header class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div>
+            <span class="section-label">PANEL DEL ESTABLECIMIENTO</span>
+            <h1 class="h2 fw-bold mt-2 mb-1" th:text="${establecimiento.nombre}">Mi establecimiento</h1>
+            <p class="text-secondary mb-0"><i class="bi bi-geo-alt me-1"></i><span th:text="${establecimiento.direccion}">Dirección</span></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/productos/nuevo}" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Nuevo producto</a>
+            <a th:href="@{/establecimientos/editar/{id}(id=${establecimiento.id})}" class="btn btn-outline-success"><i class="bi bi-pencil me-1"></i>Editar negocio</a>
+        </div>
+    </header>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body p-4"><div class="text-secondary small fw-semibold">Productos registrados</div><div class="display-6 fw-bold mt-1" th:text="${totalProductos}">0</div><div class="small text-secondary">En tu establecimiento</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body p-4"><div class="text-secondary small fw-semibold">Publicaciones activas</div><div class="display-6 fw-bold mt-1 text-success" th:text="${productosActivos}">0</div><div class="small text-secondary">Productos habilitados</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body p-4"><div class="text-secondary small fw-semibold">Unidades en stock</div><div class="display-6 fw-bold mt-1" th:text="${stockTotal}">0</div><div class="small text-secondary">Inventario registrado</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body p-4"><div class="text-secondary small fw-semibold">Reservas pendientes</div><div class="display-6 fw-bold mt-1" th:text="${reservasPendientes}">0</div><div class="small text-secondary">Requieren seguimiento</div></div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <section class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4">
+                    <div><h2 class="h5 fw-bold mb-0">Tus productos</h2><p class="small text-secondary mb-0">Últimas publicaciones registradas</p></div>
+                    <a th:href="@{/productos}" class="btn btn-sm btn-outline-success">Ver todos</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th class="ps-4">Producto</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead>
+                        <tbody>
+                        <tr th:each="producto : ${productos}">
+                            <td class="ps-4"><a class="fw-semibold text-decoration-none" th:href="@{/productos/detalle/{id}(id=${producto.id})}" th:text="${producto.nombre}">Producto</a><div class="small text-secondary" th:text="${producto.categoria}">Categoría</div></td>
+                            <td th:text="|S/ ${#numbers.formatDecimal(producto.precio,1,2)}|">S/ 0.00</td>
+                            <td th:text="${producto.stock}">0</td>
+                            <td><span class="badge" th:classappend="${!producto.activo ? ' text-bg-secondary' : (producto.stock > 0 ? ' text-bg-success' : ' text-bg-warning')}" th:text="${!producto.activo ? 'Inactivo' : (producto.stock > 0 ? 'Disponible' : 'Agotado')}">Activo</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(productos)}"><td colspan="4" class="text-center py-5"><i class="bi bi-box-seam fs-2 text-secondary"></i><p class="fw-semibold mt-2 mb-1">Aún no tienes productos</p><p class="small text-secondary mb-3">Publica tu primera oferta para que los consumidores puedan encontrarla.</p><a th:href="@{/productos/nuevo}" class="btn btn-success btn-sm">Crear producto</a></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4">
+                    <div><h2 class="h5 fw-bold mb-0">Reservas recientes</h2><p class="small text-secondary mb-0">Actividad de tus productos</p></div>
+                    <a th:href="@{/reservas}" class="btn btn-sm btn-outline-success">Ver reservas</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a th:each="reserva : ${reservasRecientes}" th:href="@{/reservas/detalle/{id}(id=${reserva.id})}" class="list-group-item list-group-item-action px-4 py-3 text-decoration-none">
+                        <div class="d-flex justify-content-between align-items-start gap-2"><div><div class="fw-semibold" th:text="${reserva.productoNombre}">Producto</div><small class="text-secondary" th:text="|${reserva.cliente} · ${reserva.cantidad} unidad(es)|">Cliente · cantidad</small></div><span class="badge" th:classappend="${reserva.estado == 'Pendiente' ? ' text-bg-warning' : (reserva.estado == 'Completada' ? ' text-bg-success' : ' text-bg-secondary')}" th:text="${reserva.estado}">Pendiente</span></div>
+                        <small class="text-secondary" th:text="|S/ ${#numbers.formatDecimal(reserva.total,1,2)}|">S/ 0.00</small>
+                    </a>
+                    <div class="text-center text-secondary py-5" th:if="${#lists.isEmpty(reservasRecientes)}"><i class="bi bi-receipt fs-2"></i><p class="fw-semibold mt-2 mb-1">Todavía no hay reservas</p><small>Cuando un cliente reserve uno de tus productos, aparecerá aquí.</small></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="alert alert-info mt-4 mb-0"><i class="bi bi-info-circle me-2"></i>Desde este panel puedes supervisar tu inventario y el avance de las reservas. Las operaciones de otros establecimientos permanecen protegidas.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

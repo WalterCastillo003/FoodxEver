@@ -28,6 +28,10 @@ public class Establecimiento {
     @Transient
     private Long propietarioId;
 
+    /** Dato del formulario de alta; se utiliza como nombre de la cuenta responsable y no se persiste en establecimientos. */
+    @Transient
+    private String nombreResponsable;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "propietario_id")
     private Usuario propietarioRef;
@@ -65,6 +69,8 @@ public class Establecimiento {
         return propietarioRef != null ? propietarioRef.getId() : propietarioId;
     }
     public void setPropietarioId(Long propietarioId) { this.propietarioId = propietarioId; }
+    public String getNombreResponsable() { return nombreResponsable; }
+    public void setNombreResponsable(String nombreResponsable) { this.nombreResponsable = nombreResponsable; }
     public Usuario getPropietarioRef() { return propietarioRef; }
     public void setPropietarioRef(Usuario propietarioRef) {
         this.propietarioRef = propietarioRef;

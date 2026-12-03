@@ -28,6 +28,7 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
     >
 
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 
 
@@ -123,22 +124,9 @@
                                 </div>
 
 
-                                <span
-                                    th:if="${producto.activo}"
-                                    class="badge
-                                    bg-success fs-6"
-                                >
-                                    Activo
-                                </span>
-
-
-                                <span
-                                    th:unless="${producto.activo}"
-                                    class="badge
-                                    bg-secondary fs-6"
-                                >
-                                    Inactivo
-                                </span>
+                                <span th:if="${producto.activo and producto.stock > 0}" class="badge bg-success fs-6">Disponible</span>
+                                <span th:if="${producto.activo and producto.stock <= 0}" class="badge bg-warning text-dark fs-6">Agotado</span>
+                                <span th:unless="${producto.activo}" class="badge bg-secondary fs-6">Inactivo</span>
 
 
                             </div>
@@ -178,6 +166,13 @@
 
                                 </div>
 
+                                <div class="col-12 mt-0">
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                                            data-usd-equivalent th:attr="data-pen=${producto.precio}">
+                                        <i class="bi bi-currency-exchange me-1"></i>Consultar equivalente aproximado en USD
+                                    </button>
+                                    <div class="small text-secondary d-none" data-usd-result aria-live="polite"></div>
+                                </div>
 
 
                                 <div class="col-md-4">
@@ -234,10 +229,8 @@
                                 </h5>
 
 
-                                <p
-                                    class="text-secondary"
-                                    th:text="${producto.descripcion}"
-                                >
+                                <p class="text-secondary"
+                                   th:text="${producto.descripcion != null and !#strings.isEmpty(producto.descripcion) ? producto.descripcion : 'Este establecimiento no ha añadido una descripción.'}">
                                     Descripción.
                                 </p>
 
@@ -262,9 +255,7 @@
                                     ></i>
 
 
-                                    <span
-                                        th:text="${producto.horarioRecojo}"
-                                    >
+                                    <span th:text="${producto.horarioRecojo != null and !#strings.isEmpty(producto.horarioRecojo) ? producto.horarioRecojo : 'Horario por confirmar con el establecimiento'}">
                                         Horario
                                     </span>
 
@@ -274,34 +265,27 @@
 
 
 
-                            <div class="d-flex gap-2">
-
-
-                                <a
-                                    th:href="@{/productos/editar/{id}(id=${producto.id})}"
-                                    class="btn btn-success"
-                                >
-
-                                    <i
-                                        class="bi bi-pencil me-1"
-                                    ></i>
-
-                                    Editar
-
+                            <div class="d-flex flex-wrap gap-2">
+                                <a th:if="${session.usuarioActual != null and (session.usuarioActual.rol == 'ADMIN' or (session.usuarioActual.rol == 'ESTABLECIMIENTO' and producto.establecimientoRef.propietarioRef != null and session.usuarioActual.id == producto.establecimientoRef.propietarioRef.id))}"
+                                   th:href="@{/productos/editar/{id}(id=${producto.id})}" class="btn btn-outline-success">
+                                    <i class="bi bi-pencil me-1"></i>Editar producto
                                 </a>
 
-
-                                <a
-                                    th:href="@{/productos}"
-                                    class="btn
-                                    btn-outline-secondary"
-                                >
-
-                                    Productos
-
+                                <a th:if="${producto.activo and producto.stock > 0 and session.usuarioActual != null and session.usuarioActual.rol == 'CONSUMIDOR'}"
+                                   th:href="@{/reservas/nueva(productoId=${producto.id})}" class="btn btn-success">
+                                    <i class="bi bi-bag-check me-1"></i>Reservar este producto
                                 </a>
 
+                                <a th:if="${producto.activo and producto.stock > 0 and session.usuarioActual == null}"
+                                   th:href="@{/login}" class="btn btn-success">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Inicia sesión para reservar
+                                </a>
 
+                                <span th:if="${!producto.activo or producto.stock <= 0}" class="badge text-bg-secondary align-self-center px-3 py-2">
+                                    Oferta no disponible
+                                </span>
+
+                                <a th:href="@{/productos}" class="btn btn-outline-secondary">Volver al catálogo</a>
                             </div>
 
 
@@ -319,6 +303,9 @@
     </main>
 
 
+    <script th:src="@{/js/tipo-cambio.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 
 </html>

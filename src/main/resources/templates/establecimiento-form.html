@@ -28,6 +28,7 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
     >
 
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 
 
@@ -99,11 +100,12 @@
 
                             <p class="text-secondary mb-4">
 
-                                Completa la información
-                                del negocio.
+                                Completa la información del negocio. Al crear un establecimiento,
+                                FoodxEver preparará también la cuenta de acceso de su responsable.
 
                             </p>
 
+                            <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
 
 
                             <form
@@ -227,6 +229,16 @@
 
 
 
+                                    <!-- RESPONSABLE DE LA CUENTA -->
+
+                                    <div class="col-12" th:if="${!modoEdicion}">
+                                        <label class="form-label fw-semibold">Nombre del responsable (opcional)</label>
+                                        <input type="text" class="form-control" th:field="*{nombreResponsable}"
+                                               maxlength="100" placeholder="Persona encargada del establecimiento">
+                                        <div class="form-text">Si lo dejas vacío, se utilizará el nombre del establecimiento.</div>
+                                    </div>
+
+
                                     <!-- CORREO -->
 
                                     <div class="col-12">
@@ -244,6 +256,12 @@
                                             th:field="*{correo}"
                                             required
                                         >
+                                        <div class="form-text" th:if="${!modoEdicion}">
+                                            Este correo también será el usuario de acceso y recibirá el enlace para establecer la contraseña.
+                                        </div>
+                                        <div class="form-text" th:if="${modoEdicion}">
+                                            Este es el correo de contacto del negocio. Cambiarlo aquí no modifica el correo de inicio de sesión de la cuenta responsable.
+                                        </div>
 
                                     </div>
 
@@ -303,6 +321,8 @@
     </main>
 
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 
 </html>

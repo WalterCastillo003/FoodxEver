@@ -42,19 +42,30 @@ public class UsuarioService {
 
     @Transactional
     public Usuario agregar(Usuario usuario) {
-        String nombreRol = usuario.getRol();
-        if (nombreRol == null || nombreRol.isBlank()) nombreRol = "CONSUMIDOR";
-        final String rolBuscado = nombreRol.trim();
-        Rol rol = rolRepository.findByNombreIgnoreCase(rolBuscado)
-                .orElseGet(() -> rolRepository.save(new Rol(rolBuscado, "Rol de usuario FoodxEver")));
-        usuario.setRolRef(rol);
-        String contrasena = usuario.getContrasena();
-        if (contrasena != null && !contrasena.isBlank()
-                && !contrasena.startsWith("$2a$")
-                && !contrasena.startsWith("$2b$")
-                && !contrasena.startsWith("$2y$")) {
-            usuario.setContrasena(passwordEncoder.encode(contrasena));
+        // Método reservado al registro público: nunca permite elegir ADMIN ni ESTABLECIMIENTO.
+        if (usuario.getNombre() == null || usuario.getNombre().isBlank()
+                || usuario.getNombre().trim().length() > 100) {
+            throw new IllegalArgumentException("El nombre es obligatorio y no puede superar 100 caracteres.");
         }
+        if (usuario.getCorreo() == null || usuario.getCorreo().isBlank()
+                || usuario.getCorreo().trim().length() > 160
+                || !usuario.getCorreo().trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new IllegalArgumentException("Introduce un correo electrónico válido de hasta 160 caracteres.");
+        }
+        if (usuarioRepository.existsByCorreoIgnoreCase(usuario.getCorreo().trim())) {
+            throw new IllegalArgumentException("El correo ya está registrado.");
+        }
+        if (usuario.getContrasena() == null || usuario.getContrasena().length() < 8
+                || usuario.getContrasena().length() > 72) {
+            throw new IllegalArgumentException("La contraseña debe tener entre 8 y 72 caracteres.");
+        }
+        Rol consumidor = rolRepository.findByNombreIgnoreCase("CONSUMIDOR")
+                .orElseThrow(() -> new IllegalStateException("No se encontró el rol CONSUMIDOR."));
+        usuario.setRolRef(consumidor);
+        usuario.setNombre(usuario.getNombre().trim());
+        usuario.setCorreo(usuario.getCorreo().trim().toLowerCase(Locale.ROOT));
+        usuario.setNombreEstablecimiento(null);
+        usuario.setContrasena(passwordEncoder.encode(usuario.getContrasena()));
         return usuarioRepository.save(usuario);
     }
 
@@ -82,7 +93,9 @@ public class UsuarioService {
         validarDatosAdministrativos(form, null, true);
         Usuario usuario = new Usuario();
         aplicarDatosAdministrativos(usuario, form, true);
-        return usuarioRepository.save(usuario);
+        Usuario guardado = usuarioRepository.save(usuario);
+        vincularEstablecimiento(guardado, form);
+        return usuarioRepository.save(guardado);
     }
 
     @Transactional
@@ -91,7 +104,9 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario."));
         validarDatosAdministrativos(form, id, false);
         aplicarDatosAdministrativos(usuario, form, false);
-        return usuarioRepository.save(usuario);
+        Usuario guardado = usuarioRepository.save(usuario);
+        vincularEstablecimiento(guardado, form);
+        return usuarioRepository.save(guardado);
     }
 
     @Transactional
@@ -135,11 +150,25 @@ public class UsuarioService {
             throw new IllegalArgumentException("Selecciona un rol válido.");
         }
         String clave = form.getContrasena();
-        if (esNuevo && (clave == null || clave.length() < 6)) {
-            throw new IllegalArgumentException("La contraseña debe tener al menos 6 caracteres.");
+        if (esNuevo && (clave == null || clave.length() < 8 || clave.length() > 72)) {
+            throw new IllegalArgumentException("La contraseña debe tener entre 8 y 72 caracteres.");
         }
-        if (!esNuevo && clave != null && !clave.isBlank() && clave.length() < 6) {
-            throw new IllegalArgumentException("La nueva contraseña debe tener al menos 6 caracteres.");
+        if (!esNuevo && clave != null && !clave.isBlank() && (clave.length() < 8 || clave.length() > 72)) {
+            throw new IllegalArgumentException("La nueva contraseña debe tener entre 8 y 72 caracteres.");
+        }
+        Rol rolSeleccionado = rolRepository.findById(form.getRolId())
+                .orElseThrow(() -> new IllegalArgumentException("Selecciona un rol válido."));
+        if ("ESTABLECIMIENTO".equalsIgnoreCase(rolSeleccionado.getNombre())) {
+            if (form.getNombreEstablecimiento() == null || form.getNombreEstablecimiento().isBlank()) {
+                throw new IllegalArgumentException("Selecciona el establecimiento que administrará esta cuenta.");
+            }
+            com.foodxever.model.Establecimiento establecimiento = establecimientoRepository
+                    .findByNombreIgnoreCase(form.getNombreEstablecimiento().trim())
+                    .orElseThrow(() -> new IllegalArgumentException("No existe el establecimiento seleccionado."));
+            if (establecimiento.getPropietarioRef() != null
+                    && !establecimiento.getPropietarioRef().getId().equals(idActual)) {
+                throw new IllegalArgumentException("Ese establecimiento ya tiene una cuenta responsable asignada.");
+            }
         }
     }
 
@@ -153,6 +182,33 @@ public class UsuarioService {
                 ? limpiar(form.getNombreEstablecimiento()) : null);
         if (esNuevo || (form.getContrasena() != null && !form.getContrasena().isBlank())) {
             usuario.setContrasena(passwordEncoder.encode(form.getContrasena()));
+        }
+    }
+
+    @Transactional
+    private void vincularEstablecimiento(Usuario usuario, UsuarioAdminForm form) {
+        com.foodxever.model.Establecimiento anterior = usuario.getId() == null ? null
+                : establecimientoRepository.findFirstByPropietarioRef_Id(usuario.getId()).orElse(null);
+        boolean esEstablecimiento = "ESTABLECIMIENTO".equalsIgnoreCase(usuario.getRol());
+        com.foodxever.model.Establecimiento nuevo = null;
+        if (esEstablecimiento) {
+            nuevo = establecimientoRepository.findByNombreIgnoreCase(form.getNombreEstablecimiento().trim())
+                    .orElseThrow(() -> new IllegalArgumentException("No existe el establecimiento seleccionado."));
+            if (nuevo.getPropietarioRef() != null
+                    && !nuevo.getPropietarioRef().getId().equals(usuario.getId())) {
+                throw new IllegalArgumentException("Ese establecimiento ya tiene una cuenta responsable asignada.");
+            }
+        }
+        if (anterior != null && (nuevo == null || !anterior.getId().equals(nuevo.getId()))) {
+            anterior.setPropietarioRef(null);
+            establecimientoRepository.save(anterior);
+        }
+        if (nuevo != null) {
+            nuevo.setPropietarioRef(usuario);
+            establecimientoRepository.save(nuevo);
+            usuario.setNombreEstablecimiento(nuevo.getNombre());
+        } else {
+            usuario.setNombreEstablecimiento(null);
         }
     }
 

@@ -4,6 +4,7 @@ import com.foodxever.dto.UsuarioAdminForm;
 import com.foodxever.model.Rol;
 import com.foodxever.model.Usuario;
 import com.foodxever.service.RolService;
+import com.foodxever.service.EstablecimientoService;
 import com.foodxever.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -18,10 +19,13 @@ import java.util.Optional;
 public class AdminUsuarioController {
     private final UsuarioService usuarioService;
     private final RolService rolService;
+    private final EstablecimientoService establecimientoService;
 
-    public AdminUsuarioController(UsuarioService usuarioService, RolService rolService) {
+    public AdminUsuarioController(UsuarioService usuarioService, RolService rolService,
+                                  EstablecimientoService establecimientoService) {
         this.usuarioService = usuarioService;
         this.rolService = rolService;
+        this.establecimientoService = establecimientoService;
     }
 
     @GetMapping
@@ -113,6 +117,7 @@ public class AdminUsuarioController {
     private void prepararFormulario(Model model, UsuarioAdminForm form, boolean edicion, Long id) {
         model.addAttribute("usuarioForm", form);
         model.addAttribute("roles", rolService.listar());
+        model.addAttribute("establecimientos", establecimientoService.listarTodos());
         model.addAttribute("modoEdicion", edicion);
         model.addAttribute("passwordRequired", !edicion);
         model.addAttribute("formAction", edicion

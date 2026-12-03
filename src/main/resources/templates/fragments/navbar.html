@@ -1,307 +1,79 @@
-<nav
-    th:fragment="navbar(activeSection)"
-    class="navbar navbar-expand-lg navbar-dark bg-success sticky-top"
->
+<nav th:fragment="navbar(activeSection)" class="navbar navbar-expand-xl fx-navbar sticky-top">
     <div class="container">
-
-        <a
-            class="navbar-brand fw-bold"
-            th:href="@{/}"
-        >
-            <i
-                class="bi bi-basket2-fill me-2"
-            ></i>
-
-            FoodxEver
+        <a class="navbar-brand fx-brand d-flex align-items-center gap-2" th:href="@{/}" aria-label="FoodxEver, inicio">
+            <span class="fx-brand-mark"><i class="bi bi-basket2-fill"></i></span>
+            <span class="d-flex flex-column lh-sm">
+                <span class="fx-brand-name">FoodxEver</span>
+                <small class="fx-brand-tagline">Aprovecha más. Desperdicia menos.</small>
+            </span>
         </a>
 
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarFoodxEver"
-            aria-controls="navbarFoodxEver"
-            aria-expanded="false"
-            aria-label="Mostrar navegación"
-        >
-
-            <span
-                class="navbar-toggler-icon"
-            ></span>
-
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarFoodxEver" aria-controls="navbarFoodxEver" aria-expanded="false"
+                aria-label="Mostrar navegación">
+            <span class="navbar-toggler-icon"></span>
         </button>
 
+        <div class="collapse navbar-collapse" id="navbarFoodxEver">
+            <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1 py-3 py-xl-0">
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeSection == 'inicio'} ? ' active' : ''" th:href="@{/}">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeSection == 'productos'} ? ' active' : ''" th:href="@{/productos}"
+                   th:text="${session.usuarioActual != null and session.usuarioActual.rol == 'ESTABLECIMIENTO' ? 'Mis productos' : (session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN' ? 'Productos' : 'Explorar')}">Explorar</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeSection == 'establecimientos'} ? ' active' : ''" th:href="@{/establecimientos}">Establecimientos</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeSection == 'tipo-cambio'} ? ' active' : ''" th:href="@{/tipo-cambio}">Tipo de cambio</a></li>
 
-        <div
-            class="collapse navbar-collapse"
-            id="navbarFoodxEver"
-        >
-
-            <ul
-                class="navbar-nav ms-auto
-                align-items-lg-center gap-lg-1"
-            >
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        th:classappend="${activeSection == 'inicio'} ? ' active' : ''"
-                        th:href="@{/}"
-                    >
-                        Inicio
-                    </a>
-
+                <li class="nav-item" th:if="${session.usuarioActual != null}">
+                    <a class="nav-link" th:classappend="${activeSection == 'reservas'} ? ' active' : ''" th:href="@{/reservas}"
+                       th:text="${session.usuarioActual.rol == 'CONSUMIDOR' ? 'Mis reservas' : 'Reservas'}">Reservas</a>
                 </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        th:classappend="${activeSection == 'productos'} ? ' active' : ''"
-                        th:href="@{/productos}"
-                    >
-                        Productos
-                    </a>
-
+                <li class="nav-item" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ESTABLECIMIENTO'}">
+                    <a class="nav-link" th:classappend="${activeSection == 'mi-negocio'} ? ' active' : ''" th:href="@{/establecimientos/mi-panel}">Mi negocio</a>
                 </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        th:classappend="${activeSection == 'establecimientos'} ? ' active' : ''"
-                        th:href="@{/establecimientos}"
-                    >
-                        Establecimientos
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        th:classappend="${activeSection == 'reservas'} ? ' active' : ''"
-                        th:href="@{/reservas}"
-                    >
-                        Reservas
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-                    <a
-                        class="nav-link"
-                        th:classappend="${activeSection == 'consultas'} ? ' active' : ''"
-                        th:href="@{/consultas}"
-                    >
-                        Consultas DTO
-                    </a>
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        th:classappend="${activeSection == 'estadisticas'} ? ' active' : ''"
-                        th:href="@{/estadisticas}"
-                    >
-                        Estadísticas
-                    </a>
-
-                </li>
-
-                <li class="nav-item dropdown">
-                    <a
-                        class="nav-link dropdown-toggle"
-                        th:classappend="${activeSection == 'pagos' or activeSection == 'resenas'} ? ' active' : ''"
-                        href="#"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false"
-                    >
-                        Más gestión
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" th:href="@{/pagos}"><i class="bi bi-credit-card me-2"></i>Pagos</a></li>
-                        <li><a class="dropdown-item" th:href="@{/resenas}"><i class="bi bi-star me-2"></i>Reseñas</a></li>
-                    </ul>
-                </li>
-
-
 
                 <li class="nav-item dropdown" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN'}">
-                    <a class="nav-link dropdown-toggle"
-                       th:classappend="${activeSection == 'administracion'} ? ' active' : ''"
-                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-gear me-1"></i>Administración
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" th:href="@{/administracion}">Panel administrativo</a></li>
+                    <a class="nav-link dropdown-toggle" th:classappend="${activeSection == 'administracion' or activeSection == 'consultas' or activeSection == 'estadisticas' or activeSection == 'pagos'} ? ' active' : ''"
+                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-grid-1x2 me-1"></i>Gestión</a>
+                    <ul class="dropdown-menu dropdown-menu-end fx-dropdown">
+                        <li><a class="dropdown-item" th:href="@{/administracion}"><i class="bi bi-speedometer2 me-2"></i>Panel administrativo</a></li>
+                        <li><a class="dropdown-item" th:href="@{/estadisticas}"><i class="bi bi-bar-chart-line me-2"></i>Estadísticas</a></li>
+                        <li><a class="dropdown-item" th:href="@{/consultas}"><i class="bi bi-search me-2"></i>Consultas DTO</a></li>
+                        <li><a class="dropdown-item" th:href="@{/pagos}"><i class="bi bi-credit-card me-2"></i>Pagos registrados</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" th:href="@{/administracion/usuarios}">Usuarios</a></li>
-                        <li><a class="dropdown-item" th:href="@{/administracion/roles}">Roles</a></li>
-                        <li><a class="dropdown-item" th:href="@{/administracion/categorias}">Categorías</a></li>
-                        <li><a class="dropdown-item" th:href="@{/administracion/metodos-pago}">Métodos de pago</a></li>
-                        <li><a class="dropdown-item" th:href="@{/administracion/horarios}">Horarios de recojo</a></li>
-                        <li><a class="dropdown-item" th:href="@{/administracion/historial}">Historial de reservas</a></li>
+                        <li><a class="dropdown-item" th:href="@{/administracion/usuarios}"><i class="bi bi-people me-2"></i>Usuarios y roles</a></li>
+                        <li><a class="dropdown-item" th:href="@{/administracion/categorias}"><i class="bi bi-tags me-2"></i>Categorías</a></li>
+                        <li><a class="dropdown-item" th:href="@{/administracion/metodos-pago}"><i class="bi bi-wallet2 me-2"></i>Métodos de pago</a></li>
+                        <li><a class="dropdown-item" th:href="@{/administracion/horarios}"><i class="bi bi-clock me-2"></i>Horarios de recojo</a></li>
+                        <li><a class="dropdown-item" th:href="@{/administracion/historial}"><i class="bi bi-journal-text me-2"></i>Historial de reservas</a></li>
                     </ul>
                 </li>
 
-                <!-- =================================
-                     NO HAY SESIÓN
-                ================================== -->
-
-                <li
-                    class="nav-item ms-lg-2"
-                    th:if="${session.usuarioActual == null}"
-                >
-
-                    <a
-                        class="nav-link"
-                        th:href="@{/login}"
-                    >
-
-                        <i
-                            class="bi bi-box-arrow-in-right me-1"
-                        ></i>
-
-                        Iniciar sesión
-
-                    </a>
-
+                <li class="nav-item" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'CONSUMIDOR'}">
+                    <a class="nav-link" th:classappend="${activeSection == 'resenas'} ? ' active' : ''" th:href="@{/resenas}">Mis reseñas</a>
                 </li>
 
-
-                <li
-                    class="nav-item"
-                    th:if="${session.usuarioActual == null}"
-                >
-
-                    <a
-                        class="btn
-                        btn-light
-                        text-success
-                        fw-semibold
-                        ms-lg-2"
-                        th:href="@{/registro}"
-                    >
-                        Registrarse
-                    </a>
-
-                </li>
-
-
-
-                <!-- =================================
-                     USUARIO CONECTADO
-                ================================== -->
-
-                <li
-                    class="nav-item
-                    dropdown ms-lg-2"
-                    th:if="${session.usuarioActual != null}"
-                >
-
-                    <a
-                        class="nav-link
-                        dropdown-toggle
-                        fw-semibold"
-                        href="#"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false"
-                    >
-
-                        <i
-                            class="bi bi-person-circle me-1"
-                        ></i>
-
-                        <span
-                            th:text="${session.usuarioActual.nombre}"
-                        >
-                            Usuario
+                <li class="nav-item dropdown fx-user-menu ms-xl-2" th:if="${session.usuarioActual != null}">
+                    <a class="nav-link dropdown-toggle fx-user-trigger" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="fx-avatar"><i class="bi bi-person-fill"></i></span>
+                        <span class="d-inline-flex flex-column text-start lh-sm">
+                            <span class="fw-semibold" th:text="${session.usuarioActual.nombre}">Usuario</span>
+                            <small class="fx-user-role" th:text="${session.usuarioActual.rol}">ROL</small>
                         </span>
-
                     </a>
-
-
-                    <ul
-                        class="dropdown-menu
-                        dropdown-menu-end"
-                    >
-
-                        <li>
-
-                            <a
-                                class="dropdown-item"
-                                th:href="@{/perfil}"
-                            >
-
-                                <i
-                                    class="bi bi-person me-2"
-                                ></i>
-
-                                Mi perfil
-
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <hr
-                                class="dropdown-divider"
-                            >
-
-                        </li>
-
-
-                        <li>
-
-                            <form
-                                th:action="@{/logout}"
-                                method="post"
-                            >
-
-                                <button
-                                    type="submit"
-                                    class="dropdown-item
-                                    text-danger"
-                                >
-
-                                    <i
-                                        class="bi
-                                        bi-box-arrow-right
-                                        me-2"
-                                    ></i>
-
-                                    Cerrar sesión
-
-                                </button>
-
-                            </form>
-
-                        </li>
-
+                    <ul class="dropdown-menu dropdown-menu-end fx-dropdown">
+                        <li class="px-3 py-2"><small class="text-secondary" th:text="${session.usuarioActual.correo}">correo@foodxever.com</small></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/perfil}"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
+                        <li><form th:action="@{/logout}" method="post" class="m-0"><button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</button></form></li>
                     </ul>
-
                 </li>
 
-
+                <li class="nav-item ms-xl-2" th:if="${session.usuarioActual == null}">
+                    <a class="nav-link" th:href="@{/login}">Iniciar sesión</a>
+                </li>
+                <li class="nav-item ms-xl-1" th:if="${session.usuarioActual == null}">
+                    <a class="btn btn-success fx-nav-cta" th:href="@{/registro}">Crear cuenta <i class="bi bi-arrow-right ms-1"></i></a>
+                </li>
             </ul>
-
         </div>
-
     </div>
-
 </nav>

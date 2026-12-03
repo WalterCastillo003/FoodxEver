@@ -11,21 +11,63 @@
 <body class="bg-light">
 <nav th:replace="~{fragments/navbar :: navbar('administracion')}"></nav>
 <main class="container py-5">
-    <div class="mb-4">
-        <span class="badge text-bg-success mb-2">Panel privado</span>
-        <h1 class="fw-bold">Administración de FoodxEver</h1>
-        <p class="text-secondary mb-0">Gestiona los catálogos y consulta el historial de actividad del sistema.</p>
+    <header class="mb-4">
+        <span class="section-label">CENTRO DE CONTROL</span>
+        <h1 class="h2 fw-bold mt-2 mb-1">Administración de FoodxEver</h1>
+        <p class="text-secondary mb-0">Supervisa la actividad de la plataforma y accede a sus módulos de gestión.</p>
+    </header>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center"><span class="small text-secondary fw-semibold">Productos</span><i class="bi bi-box-seam text-success fs-4"></i></div><div class="display-6 fw-bold mt-2" th:text="${totalProductos}">0</div><small class="text-secondary" th:text="|${productosActivos} activos|">Activos</small></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center"><span class="small text-secondary fw-semibold">Establecimientos</span><i class="bi bi-shop text-success fs-4"></i></div><div class="display-6 fw-bold mt-2" th:text="${totalEstablecimientos}">0</div><small class="text-secondary">Negocios activos</small></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center"><span class="small text-secondary fw-semibold">Reservas</span><i class="bi bi-receipt text-success fs-4"></i></div><div class="display-6 fw-bold mt-2" th:text="${totalReservas}">0</div><small class="text-secondary" th:text="|${reservasPendientes} pendientes|">Pendientes</small></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center"><span class="small text-secondary fw-semibold">Usuarios</span><i class="bi bi-people text-success fs-4"></i></div><div class="display-6 fw-bold mt-2" th:text="${totalUsuarios}">0</div><small class="text-secondary">Cuentas registradas</small></div></div></div>
     </div>
+
     <div class="row g-4">
-        <div class="col-md-6 col-xl-4"><div class="card h-100 shadow-sm border-0"><div class="card-body p-4"><i class="bi bi-people fs-2 text-success"></i><h2 class="h5 mt-3">Usuarios</h2><p class="text-secondary">Cuentas, roles asignados y datos de acceso.</p><a class="btn btn-outline-success" th:href="@{/administracion/usuarios}">Gestionar usuarios</a></div></div></div>
-        <div class="col-md-6 col-xl-4"><div class="card h-100 shadow-sm border-0"><div class="card-body p-4"><i class="bi bi-shield-lock fs-2 text-success"></i><h2 class="h5 mt-3">Roles</h2><p class="text-secondary">Define los tipos de cuenta disponibles.</p><a class="btn btn-outline-success" th:href="@{/administracion/roles}">Gestionar roles</a></div></div></div>
-        <div class="col-md-6 col-xl-4"><div class="card h-100 shadow-sm border-0"><div class="card-body p-4"><i class="bi bi-tags fs-2 text-success"></i><h2 class="h5 mt-3">Categorías</h2><p class="text-secondary">Organiza productos por tipo de establecimiento.</p><a class="btn btn-outline-success" th:href="@{/administracion/categorias}">Gestionar categorías</a></div></div></div>
-        <div class="col-md-6 col-xl-4"><div class="card h-100 shadow-sm border-0"><div class="card-body p-4"><i class="bi bi-credit-card fs-2 text-success"></i><h2 class="h5 mt-3">Métodos de pago</h2><p class="text-secondary">Administra las formas de pago disponibles.</p><a class="btn btn-outline-success" th:href="@{/administracion/metodos-pago}">Gestionar métodos</a></div></div></div>
-        <div class="col-md-6 col-xl-4"><div class="card h-100 shadow-sm border-0"><div class="card-body p-4"><i class="bi bi-clock-history fs-2 text-success"></i><h2 class="h5 mt-3">Horarios de recojo</h2><p class="text-secondary">Configura días y rangos de recojo por establecimiento.</p><a class="btn btn-outline-success" th:href="@{/administracion/horarios}">Gestionar horarios</a></div></div></div>
-        <div class="col-md-6 col-xl-4"><div class="card h-100 shadow-sm border-0"><div class="card-body p-4"><i class="bi bi-journal-text fs-2 text-success"></i><h2 class="h5 mt-3">Historial de reservas</h2><p class="text-secondary">Consulta los cambios de estado registrados automáticamente.</p><a class="btn btn-outline-success" th:href="@{/administracion/historial}">Consultar historial</a></div></div></div>
+        <section class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white px-4 py-3 d-flex justify-content-between align-items-center">
+                    <div><h2 class="h5 fw-bold mb-0">Módulos de gestión</h2><p class="small text-secondary mb-0">Accesos administrativos</p></div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-sm-6"><a class="fx-admin-link" th:href="@{/administracion/usuarios}"><i class="bi bi-people"></i><span><strong>Usuarios y roles</strong><small>Gestiona cuentas y permisos</small></span><i class="bi bi-chevron-right ms-auto"></i></a></div>
+                        <div class="col-sm-6"><a class="fx-admin-link" th:href="@{/establecimientos}"><i class="bi bi-shop"></i><span><strong>Establecimientos</strong><small>Negocios y cuentas responsables</small></span><i class="bi bi-chevron-right ms-auto"></i></a></div>
+                        <div class="col-sm-6"><a class="fx-admin-link" th:href="@{/productos}"><i class="bi bi-box-seam"></i><span><strong>Productos</strong><small>Publicaciones e inventario</small></span><i class="bi bi-chevron-right ms-auto"></i></a></div>
+                        <div class="col-sm-6"><a class="fx-admin-link" th:href="@{/administracion/categorias}"><i class="bi bi-tags"></i><span><strong>Categorías</strong><small>Clasificación del catálogo</small></span><i class="bi bi-chevron-right ms-auto"></i></a></div>
+                        <div class="col-sm-6"><a class="fx-admin-link" th:href="@{/reservas}"><i class="bi bi-receipt"></i><span><strong>Reservas</strong><small>Seguimiento de pedidos</small></span><i class="bi bi-chevron-right ms-auto"></i></a></div>
+                        <div class="col-sm-6"><a class="fx-admin-link" th:href="@{/estadisticas}"><i class="bi bi-bar-chart-line"></i><span><strong>Estadísticas</strong><small>Indicadores y gráficos</small></span><i class="bi bi-chevron-right ms-auto"></i></a></div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                        <a th:href="@{/administracion/metodos-pago}" class="btn btn-sm btn-outline-secondary">Métodos de pago</a>
+                        <a th:href="@{/administracion/horarios}" class="btn btn-sm btn-outline-secondary">Horarios de recojo</a>
+                        <a th:href="@{/administracion/historial}" class="btn btn-sm btn-outline-secondary">Historial</a>
+                        <a th:href="@{/consultas}" class="btn btn-sm btn-outline-secondary">Consultas DTO</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white px-4 py-3 d-flex justify-content-between align-items-center">
+                    <div><h2 class="h5 fw-bold mb-0">Actividad reciente</h2><p class="small text-secondary mb-0">Últimas reservas registradas</p></div>
+                    <a th:href="@{/reservas}" class="btn btn-sm btn-outline-success">Ver todas</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:each="reserva : ${reservasRecientes}" class="list-group-item px-4 py-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2"><div><strong th:text="|Reserva #${reserva.id}|">Reserva</strong><div class="small text-secondary" th:text="|${reserva.cliente} · ${reserva.productoNombre}|">Cliente · producto</div></div><span class="badge" th:classappend="${reserva.estado == 'Pendiente' ? ' text-bg-warning' : (reserva.estado == 'Completada' ? ' text-bg-success' : ' text-bg-secondary')}" th:text="${reserva.estado}">Pendiente</span></div>
+                        <small class="text-secondary" th:text="|S/ ${#numbers.formatDecimal(reserva.total,1,2)}|">S/ 0.00</small>
+                    </div>
+                    <div th:if="${#lists.isEmpty(reservasRecientes)}" class="text-center text-secondary py-5"><i class="bi bi-inbox fs-2"></i><p class="mb-0 mt-2">Todavía no hay actividad.</p></div>
+                </div>
+            </div>
+        </section>
     </div>
-    <div class="alert alert-info mt-4 mb-0"><i class="bi bi-info-circle me-2"></i>El historial es de solo lectura para conservar la trazabilidad de las reservas.</div>
+    <div class="alert alert-info mt-4 mb-0"><i class="bi bi-shield-check me-2"></i>Las acciones administrativas están protegidas por Spring Security y el control de permisos del servidor.</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

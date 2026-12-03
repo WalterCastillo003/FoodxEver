@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Conversor de moneda | FoodxEver</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('tipo-cambio')}"></nav>
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-9">
+            <a th:href="@{/}" class="text-success text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+            <header class="mt-3 mb-4">
+                <span class="section-label">HERRAMIENTA FINANCIERA</span>
+                <h1 class="display-6 fw-bold mt-2 mb-2">Conversor USD / PEN</h1>
+                <p class="text-secondary mb-0">Consulta el tipo de cambio de SUNAT y calcula equivalencias referenciales para comparar precios de FoodxEver en otra moneda.</p>
+            </header>
+
+            <div th:if="${error}" class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex gap-3 align-items-start">
+                        <span class="fx-currency-icon"><i class="bi bi-key"></i></span>
+                        <div>
+                            <h2 class="h5 fw-bold mb-2">Falta conectar el servicio de tipo de cambio</h2>
+                            <p class="text-secondary mb-3" th:text="${error}">Configura el token API para consultar el valor publicado por SUNAT.</p>
+                            <div class="alert alert-light border mb-3">
+                                <div class="fw-semibold mb-2">Cómo habilitarlo</div>
+                                <ol class="small mb-0 ps-3">
+                                    <li>Regístrate y verifica tu correo en <a href="https://endpoint.pe/" target="_blank" rel="noopener">endpoint.pe</a>.</li>
+                                    <li>En el panel, crea una API key y cópiala cuando se muestre.</li>
+                                    <li>Configura la variable <code>FOODXEVER_API_TOKEN</code> en el entorno de Spring Boot.</li>
+                                    <li>Reinicia FoodxEver y vuelve a esta página.</li>
+                                </ol>
+                            </div>
+                            <a class="btn btn-success" href="https://endpoint.pe/docs/primeros-pasos" target="_blank" rel="noopener">Ver guía para obtener el token <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                            <p class="small text-secondary mt-3 mb-0">El token se utiliza únicamente en el servidor; nunca se envía al navegador ni debe publicarse en GitHub.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${tipoCambio}" id="fxConverter"
+                 th:attr="data-compra=${tipoCambio.compra},data-venta=${tipoCambio.venta},data-fecha=${tipoCambio.fecha}"
+                 class="row g-4">
+                <section class="col-lg-5">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div><span class="text-secondary small">Tipo de cambio publicado</span><h2 class="h5 fw-bold mb-0">Dólar estadounidense</h2></div>
+                                <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Conectado</span>
+                            </div>
+                            <div class="fx-rate-tile mb-3">
+                                <div class="d-flex justify-content-between align-items-center"><span class="text-secondary">Compra</span><span class="small text-secondary">USD → PEN</span></div>
+                                <div class="display-6 fw-bold text-success" th:text="|S/ ${#numbers.formatDecimal(tipoCambio.compra,1,3)}|">S/ 3.500</div>
+                                <p class="small text-secondary mb-0">Soles que se reciben al vender dólares.</p>
+                            </div>
+                            <div class="fx-rate-tile">
+                                <div class="d-flex justify-content-between align-items-center"><span class="text-secondary">Venta</span><span class="small text-secondary">PEN → USD</span></div>
+                                <div class="display-6 fw-bold" th:text="|S/ ${#numbers.formatDecimal(tipoCambio.venta,1,3)}|">S/ 3.550</div>
+                                <p class="small text-secondary mb-0">Soles necesarios para comprar un dólar.</p>
+                            </div>
+                            <div class="border-top mt-4 pt-3 d-flex justify-content-between gap-2 small">
+                                <span class="text-secondary">Fuente: <strong th:text="${tipoCambio.fuente}">SUNAT</strong></span>
+                                <span class="text-secondary">Fecha: <strong th:text="${tipoCambio.fecha}">2026-12-03</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="col-lg-7">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4 p-md-5">
+                            <span class="section-label">CONVERSIÓN REFERENCIAL</span>
+                            <h2 class="h4 fw-bold mt-2">Calcula un importe</h2>
+                            <p class="text-secondary small">Los precios de FoodxEver y las reservas siguen expresándose en soles. Esta calculadora solo muestra un equivalente aproximado.</p>
+                            <label for="fxDirection" class="form-label fw-semibold mt-2">Dirección de conversión</label>
+                            <div class="input-group input-group-lg mb-3">
+                                <select id="fxDirection" class="form-select">
+                                    <option value="USD_PEN">Dólares (USD) a soles (PEN)</option>
+                                    <option value="PEN_USD">Soles (PEN) a dólares (USD)</option>
+                                </select>
+                                <button type="button" id="fxSwap" class="btn btn-outline-success" title="Invertir monedas" aria-label="Invertir monedas"><i class="bi bi-arrow-left-right"></i></button>
+                            </div>
+                            <label for="fxAmount" class="form-label fw-semibold">Importe de origen</label>
+                            <div class="input-group input-group-lg mb-3">
+                                <span id="fxSourceSymbol" class="input-group-text">US$</span>
+                                <input id="fxAmount" class="form-control" type="number" min="0" step="0.01" value="100" inputmode="decimal">
+                            </div>
+                            <div class="rounded-3 bg-light p-3 p-md-4">
+                                <div class="small text-secondary mb-1">Resultado estimado</div>
+                                <div id="fxResult" class="display-6 fw-bold text-success" aria-live="polite">—</div>
+                                <div id="fxRateUsed" class="small text-secondary mt-2">Se utilizará el tipo de cambio correspondiente.</div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
+                                <small class="text-secondary">Puedes cambiar el importe en cualquier momento.</small>
+                                <button type="button" id="fxClear" class="btn btn-sm btn-outline-secondary">Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="col-12">
+                    <div class="alert alert-info border-0 mb-0"><i class="bi bi-info-circle me-2"></i><strong>Importante:</strong> la conversión es informativa. El tipo aplicable en una operación real puede variar según la entidad financiera, la fecha y las condiciones del servicio de cambio. FoodxEver no realiza operaciones de cambio ni cobra en dólares.</div>
+                </div>
+            </div>
+
+            <div class="small text-secondary mt-4">Integración con la API de endpoint.pe, que entrega los valores de compra y venta publicados por SUNAT. FoodxEver conserva la última respuesta en caché durante 24 horas para reducir consultas y créditos consumidos. <a href="https://endpoint.pe/docs/apis/tipo-cambio" target="_blank" rel="noopener">Documentación del servicio</a>.</div>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/tipo-cambio.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

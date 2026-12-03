@@ -1,6 +1,7 @@
 package com.foodxever.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "usuarios")
@@ -29,6 +30,16 @@ public class Usuario {
 
     @Column(name = "nombre_establecimiento", length = 120)
     private String nombreEstablecimiento;
+
+    /** Las cuentas creadas para establecimientos permanecen deshabilitadas hasta activar el enlace enviado por correo. */
+    @Column(name = "habilitado", nullable = false, columnDefinition = "boolean default true")
+    private boolean habilitado = true;
+
+    @Column(name = "token_activacion_hash", length = 64)
+    private String tokenActivacionHash;
+
+    @Column(name = "token_activacion_expira")
+    private LocalDateTime tokenActivacionExpira;
 
     public Usuario() {
     }
@@ -68,4 +79,10 @@ public class Usuario {
 
     public String getNombreEstablecimiento() { return nombreEstablecimiento; }
     public void setNombreEstablecimiento(String nombreEstablecimiento) { this.nombreEstablecimiento = nombreEstablecimiento; }
+    public boolean isHabilitado() { return habilitado; }
+    public void setHabilitado(boolean habilitado) { this.habilitado = habilitado; }
+    public String getTokenActivacionHash() { return tokenActivacionHash; }
+    public void setTokenActivacionHash(String tokenActivacionHash) { this.tokenActivacionHash = tokenActivacionHash; }
+    public LocalDateTime getTokenActivacionExpira() { return tokenActivacionExpira; }
+    public void setTokenActivacionExpira(LocalDateTime tokenActivacionExpira) { this.tokenActivacionExpira = tokenActivacionExpira; }
 }

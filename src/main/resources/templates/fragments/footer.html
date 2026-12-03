@@ -1,0 +1,21 @@
+<footer th:fragment="footer" class="fx-footer mt-auto">
+    <div class="container py-4">
+        <div class="row align-items-center g-3">
+            <div class="col-md-6">
+                <a class="fx-footer-brand" th:href="@{/}"><span class="fx-brand-mark"><i class="bi bi-basket2-fill"></i></span><span>FoodxEver</span></a>
+                <p class="small text-secondary mb-0 mt-2">Conectamos alimentos disponibles con personas que quieren aprovecharlos.</p>
+            </div>
+            <div class="col-md-6">
+                <nav class="d-flex flex-wrap justify-content-md-end gap-3" aria-label="Enlaces del pie de página">
+                    <a th:href="@{/productos}">Explorar productos</a>
+                    <a th:href="@{/establecimientos}">Establecimientos</a>
+                    <a th:href="@{/tipo-cambio}">Tipo de cambio</a>
+                </nav>
+            </div>
+        </div>
+        <div class="fx-footer-bottom mt-4 pt-3 d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <small class="text-secondary">© FoodxEver. Aprovecha más, desperdicia menos.</small>
+            <small class="text-secondary">Plataforma de aprovechamiento alimentario.</small>
+        </div>
+    </div>
+</footer>

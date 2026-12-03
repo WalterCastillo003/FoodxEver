@@ -43,6 +43,10 @@ public class Reserva {
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
+    /** Indica que esta reserva ya descontó unidades del inventario disponible. */
+    @Column(name = "inventario_descontado", nullable = false, columnDefinition = "boolean default false")
+    private boolean inventarioDescontado = false;
+
     @Transient
     private Long establecimientoId;
 
@@ -102,6 +106,8 @@ public class Reserva {
     }
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
     public void setFechaCreacion(LocalDateTime fechaCreacion) { this.fechaCreacion = fechaCreacion; }
+    public boolean isInventarioDescontado() { return inventarioDescontado; }
+    public void setInventarioDescontado(boolean inventarioDescontado) { this.inventarioDescontado = inventarioDescontado; }
 
     public Long getEstablecimientoId() {
         if (productoRef != null) return productoRef.getEstablecimientoId();

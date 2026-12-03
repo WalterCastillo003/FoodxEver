@@ -12,4 +12,5 @@ public interface EstablecimientoRepository extends JpaRepository<Establecimiento
     List<Establecimiento> findByCategoriaIgnoreCaseAndActivoTrueOrderByIdAsc(String categoria);
     Optional<Establecimiento> findByNombreIgnoreCase(String nombre);
     boolean existsByPropietarioRef_Id(Long usuarioId);
+    Optional<Establecimiento> findFirstByPropietarioRef_Id(Long usuarioId);
 }

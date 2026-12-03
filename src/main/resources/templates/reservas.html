@@ -175,14 +175,14 @@
 
 
                     <h1 class="fw-bold mt-2">
-                        Gestión de reservas
+                        <span th:text="${esConsumidor ? 'Mis reservas' : 'Gestión de reservas'}">Gestión de reservas</span>
                     </h1>
 
 
                     <p class="text-secondary mb-0">
 
-                        Administra las reservas
-                        realizadas en la plataforma.
+                        <span th:if="${esConsumidor}">Consulta el estado de tus reservas y cancela las que sigan pendientes.</span>
+                    <span th:unless="${esConsumidor}">Administra las reservas correspondientes a tu rol.</span>
 
                     </p>
 
@@ -190,6 +190,7 @@
 
 
                 <a
+                    th:if="${esConsumidor}"
                     th:href="@{/reservas/nueva}"
                     class="btn btn-success btn-lg"
                 >
@@ -214,6 +215,10 @@
 
         <div class="container">
 
+
+            <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}"></div>
+            <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+            <div class="alert alert-warning" th:if="${param.acceso}">No tienes permiso para consultar esa reserva.</div>
 
             <!-- BUSCADOR -->
 
@@ -444,6 +449,7 @@
 
 
                                             <a
+                                                th:if="${session.usuarioActual.rol == 'ADMIN'}"
                                                 th:href="@{/reservas/editar/{id}(id=${reserva.id})}"
                                                 class="btn
                                                 btn-outline-secondary
@@ -461,7 +467,7 @@
                                             <!-- COMPLETAR -->
 
                                             <form
-                                                th:if="${reserva.estado == 'Pendiente'}"
+                                                th:if="${reserva.estado == 'Pendiente' and (session.usuarioActual.rol == 'ADMIN' or session.usuarioActual.rol == 'ESTABLECIMIENTO')}"
                                                 th:action="@{/reservas/completar/{id}(id=${reserva.id})}"
                                                 method="post"
                                             >
@@ -515,6 +521,7 @@
                                             <!-- ELIMINAR -->
 
                                             <form
+                                                th:if="${session.usuarioActual.rol == 'ADMIN'}"
                                                 th:action="@{/reservas/eliminar/{id}(id=${reserva.id})}"
                                                 method="post"
                                                 onsubmit="return confirm('¿Deseas eliminar esta reserva?');"
@@ -602,6 +609,7 @@
     ></script>
 
 
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 
 </html>

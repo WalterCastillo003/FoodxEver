@@ -31,6 +31,11 @@ public class EstablecimientoService {
         return establecimientoRepository.findByActivoTrueOrderByIdAsc();
     }
 
+    /** Lista todos los locales para que el administrador pueda reasignar cuentas incluso si un local fue archivado. */
+    public List<Establecimiento> listarTodos() {
+        return establecimientoRepository.findAllByOrderByIdAsc();
+    }
+
     public Establecimiento agregar(Establecimiento establecimiento) {
         establecimiento.setActivo(true);
         return establecimientoRepository.save(establecimiento);
@@ -38,6 +43,10 @@ public class EstablecimientoService {
 
     public Optional<Establecimiento> buscarPorId(Long id) {
         return establecimientoRepository.findById(id);
+    }
+
+    public Optional<Establecimiento> buscarPorPropietario(Long usuarioId) {
+        return establecimientoRepository.findFirstByPropietarioRef_Id(usuarioId);
     }
 
     public List<Establecimiento> buscarPorNombre(String nombre) {
@@ -71,7 +80,8 @@ public class EstablecimientoService {
         Establecimiento establecimiento = resultado.get();
         boolean tieneRelaciones = productoRepository.existsByEstablecimientoRef_Id(id)
                 || horarioRecojoRepository.existsByEstablecimiento_Id(id)
-                || !resenaRepository.findByEstablecimiento_IdOrderByFechaCreacionDesc(id).isEmpty();
+                || !resenaRepository.findByEstablecimiento_IdOrderByFechaCreacionDesc(id).isEmpty()
+                || establecimiento.getPropietarioRef() != null;
         if (tieneRelaciones) {
             // Conservamos productos, reseñas y horarios históricos vinculados.
             establecimiento.setActivo(false);

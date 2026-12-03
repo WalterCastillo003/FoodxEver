@@ -17,7 +17,7 @@
             <h1 class="fw-bold mt-2">Reseñas de establecimientos</h1>
             <p class="text-secondary mb-0">Administra las valoraciones y comentarios registrados por los usuarios.</p>
         </div>
-        <a class="btn btn-success btn-lg" th:href="@{/resenas/nueva}"><i class="bi bi-chat-square-text me-2"></i>Nueva reseña</a>
+        <a class="btn btn-success btn-lg" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'CONSUMIDOR'}" th:href="@{/resenas/nueva}"><i class="bi bi-chat-square-text me-2"></i>Nueva reseña</a>
     </div>
 </header>
 <main class="py-5"><div class="container">
@@ -38,8 +38,8 @@
                 <td style="min-width: 180px; max-width: 300px;" th:text="${resena.comentario == null || resena.comentario.isBlank() ? 'Sin comentario' : resena.comentario}">Comentario</td>
                 <td th:text="${resena.fechaCreacion}">Fecha</td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-primary" th:href="@{/resenas/editar/{id}(id=${resena.id})}"><i class="bi bi-pencil-square me-1"></i>Editar</a>
-                    <form class="d-inline" th:action="@{/resenas/eliminar/{id}(id=${resena.id})}" method="post" onsubmit="return confirm('¿Eliminar esta reseña?');">
+                    <a class="btn btn-sm btn-outline-primary" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN'}" th:href="@{/resenas/editar/{id}(id=${resena.id})}"><i class="bi bi-pencil-square me-1"></i>Editar</a>
+                    <form class="d-inline" th:if="${session.usuarioActual != null and session.usuarioActual.rol == 'ADMIN'}" th:action="@{/resenas/eliminar/{id}(id=${resena.id})}" method="post" onsubmit="return confirm('¿Eliminar esta reseña?');">
                         <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Eliminar</button>
                     </form>
                 </td>
@@ -48,8 +48,9 @@
             </tbody>
         </table>
     </div></div></div>
-    <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>La calificación debe estar entre 1 y 5 estrellas. Una reserva solo puede asociarse a una reseña.</p>
+    <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>La calificación debe estar entre 1 y 5 estrellas. Solo los consumidores pueden reseñar una reserva completada; cada reserva admite una reseña.</p>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
