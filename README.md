@@ -85,7 +85,7 @@ $env:SPRING_PROFILES_ACTIVE="local"
 
 Abre `http://localhost:8080`.
 
-Los consumidores se registran desde la página **Registrarse**. Para crear un establecimiento, entra como ADMIN en **Establecimientos → Nuevo establecimiento**, completa sus datos y el correo del responsable. Para activar negocios existentes sin propietario, utiliza **Crear cuenta y enviar activación** desde la lista. Los enlaces se envían únicamente cuando SMTP está habilitado y configurado.
+Los consumidores se registran desde la página **Registrarse**. Para crear un establecimiento, entra como ADMIN en **Establecimientos → Nuevo establecimiento**, completa sus datos y el correo del responsable. Para activar negocios existentes sin propietario, utiliza **Crear cuenta y enviar activación** desde la lista. Los enlaces de activación se envían mediante la API HTTPS de Resend cuando `MAIL_ENABLED=true` y la clave de Resend está configurada.
 
 ### Variables de entorno opcionales
 
@@ -99,12 +99,11 @@ Los consumidores se registran desde la página **Registrarse**. Para crear un es
 | `FOODXEVER_DEMO_EMAIL` | Opcional: correo para una cuenta consumidora de demostración. |
 | `FOODXEVER_DEMO_PASSWORD` | Opcional: contraseña de demostración; entre 8 y 72 caracteres. |
 | `MAIL_ENABLED` | `true` para habilitar notificaciones por correo; por defecto `false`. |
-| `MAIL_HOST` | Servidor SMTP; Gmail usa `smtp.gmail.com`. |
-| `MAIL_PORT` | Puerto SMTP; Gmail usa `587`. |
-| `MAIL_USERNAME` | Cuenta Gmail remitente. |
-| `MAIL_PASSWORD` | Contraseña de aplicación de Gmail. |
-| `MAIL_FROM` | Dirección remitente; usa la misma cuenta que `MAIL_USERNAME`. |
-| `FOODXEVER_NOTIFICATIONS_EMAIL` | Dirección que recibirá las alertas administrativas de reservas. |
+| `RESEND_API_KEY` | Clave API de Resend (`re_...`); solo se usa en el servidor. |
+| `RESEND_FROM` | Remitente. Sin dominio verificado, usa `FoodxEver <onboarding@resend.dev>`. |
+| `RESEND_TEST_MODE` | `true` redirige los mensajes al buzón propietario de Resend; `false` solo después de verificar un dominio propio. |
+| `RESEND_TEST_RECIPIENT` | Dirección de correo con la que se creó la cuenta Resend; es el único destino permitido para el remitente de prueba. |
+| `FOODXEVER_NOTIFICATIONS_EMAIL` | Dirección administrativa prevista para las alertas; en modo de prueba se redirige al buzón de pruebas. |
 | `FOODXEVER_BASE_URL` | URL pública de FoodxEver para construir enlaces de activación; local usa `http://localhost:8080`. |
 | `FOODXEVER_API_TOKEN` | Token Bearer de endpoint.pe para el tipo de cambio SUNAT. |
 | `FOODXEVER_TIPO_CAMBIO_URL` | URL de la API externa; tiene un valor por defecto. |
@@ -124,28 +123,33 @@ No escribas contraseñas, contraseñas de aplicación ni tokens dentro del códi
 
 La navegación oculta acciones que el rol no puede usar, pero la autorización real se verifica también en Spring Security y en los controladores/servicios.
 
-## Notificaciones por correo (Gmail)
+## Notificaciones por correo (Resend)
 
-El servicio `CuentaEstablecimientoMailService` envía enlaces de activación cuando el administrador crea una cuenta responsable. El enlace es de un solo uso, vence en 24 horas y permite que el responsable establezca su contraseña; no se envía ninguna contraseña temporal. Configura `FOODXEVER_BASE_URL` con la dirección pública del sitio en Railway.
+FoodxEver utiliza la API HTTPS de Resend para enviar correo transaccional; no utiliza SMTP ni requiere `spring-boot-starter-mail`. `CuentaEstablecimientoMailService` envía enlaces de activación de un solo uso, válidos durante 24 horas. `ReservaMailService` envía una confirmación al consumidor y un aviso al correo administrativo cuando se registra una reserva. Un fallo de correo no revierte una reserva ni altera el inventario.
 
-El servicio `ReservaMailService` envía dos mensajes al registrar una reserva:
+### Modo de prueba sin dominio propio
 
-1. Confirmación al correo del consumidor.
-2. Aviso de nueva reserva al correo administrativo.
+Resend permite probar la integración con `onboarding@resend.dev`, pero restringe los mensajes de prueba al correo propietario de la cuenta Resend. Por eso FoodxEver incluye `RESEND_TEST_MODE=true`: todos los mensajes se redirigen a `RESEND_TEST_RECIPIENT`; el asunto y el cuerpo identifican el destinatario real previsto. Esto permite probar los contenidos y enlaces, pero **no significa que el consumidor, el responsable del establecimiento o el administrador reciban el correo en sus propias direcciones**.
 
-La reserva se guarda aunque el servidor SMTP falle; el error se registra en los logs y no se presenta como un pago realizado. Para activarlo, configura en PowerShell antes de iniciar Spring:
+Para utilizar este modo, crea una cuenta en [Resend](https://resend.com/signup), genera una API key con permiso de envío (*Sending access*) en **API Keys** y configura antes de iniciar Spring:
 
 ```powershell
 $env:MAIL_ENABLED="true"
-$env:MAIL_HOST="smtp.gmail.com"
-$env:MAIL_PORT="587"
-$env:MAIL_USERNAME="tu-cuenta@gmail.com"
-$env:MAIL_PASSWORD="TU_CONTRASENA_DE_APLICACION"
-$env:MAIL_FROM="tu-cuenta@gmail.com"
-$env:FOODXEVER_NOTIFICATIONS_EMAIL="correo-que-recibe-alertas@gmail.com"
+$env:RESEND_API_KEY="re_TU_CLAVE"
+$env:RESEND_FROM="FoodxEver <onboarding@resend.dev>"
+$env:RESEND_TEST_MODE="true"
+$env:RESEND_TEST_RECIPIENT="correo_de_tu_cuenta_resend@example.com"
+$env:FOODXEVER_NOTIFICATIONS_EMAIL="correo-administrativo-previsto@example.com"
+$env:FOODXEVER_BASE_URL="http://localhost:8080"
 ```
 
-En Gmail utiliza una contraseña de aplicación de Google, no la contraseña normal de la cuenta. Mantén ese valor privado. Para Railway, registra las mismas variables en el panel del servicio backend y reinicia el despliegue. Para activaciones en Railway, agrega también `FOODXEVER_BASE_URL` con la URL pública HTTPS de tu aplicación (sin barra final). Si `MAIL_ENABLED=false` o SMTP falla, se crea la cuenta deshabilitada y el administrador verá la opción para reenviar el enlace después de corregir la configuración.
+En Railway, registra las mismas variables en el servicio de FoodxEver; usa la URL pública HTTPS real en `FOODXEVER_BASE_URL`. No compartas ni subas `RESEND_API_KEY` a GitHub.
+
+### Envíos reales a consumidores y establecimientos
+
+Para entregar mensajes a destinatarios arbitrarios, Resend exige añadir y verificar un dominio propio en el panel de [Domains](https://resend.com/docs/dashboard/domains/introduction) y publicar los registros DNS que proporciona. La documentación de [errores de Resend](https://resend.com/docs/api-reference/errors) describe el HTTP 403 que se devuelve al intentar usar el remitente de pruebas con otros destinatarios. Cuando aparezca verificado, cambia `RESEND_FROM` por una dirección de ese dominio (por ejemplo, `FoodxEver <notificaciones@correo.tudominio.com>`) y establece `RESEND_TEST_MODE=false`. No uses una dirección `@gmail.com` como remitente de Resend ni desactives el modo de prueba antes de verificar el dominio.
+
+Si Resend rechaza un mensaje, revisa los logs del servicio: el código registra el estado HTTP y la respuesta de error del proveedor. La creación de cuentas y reservas se conserva; los mensajes fallidos pueden reenviarse desde la opción de activación del establecimiento.
 
 ## API REST propia
 
@@ -219,7 +223,7 @@ La documentación del proveedor indica 150 consultas gratuitas al mes por cuenta
 - El conversor de moneda es informativo, no reemplaza la cotización de una entidad financiera.
 - Omitir Postman no afecta el funcionamiento de FoodxEver, pero la rúbrica debe incluir alguna evidencia de consumo de la API desde un entorno distinto al backend.
 - La consulta externa depende de la disponibilidad y créditos de endpoint.pe.
-- El envío de correos depende de la configuración SMTP y puede fallar sin afectar la persistencia de la reserva.
+- El envío de correos depende de la configuración de Resend. Sin dominio verificado, el modo de prueba solo entrega al correo propietario de la cuenta Resend; esto no sustituye una entrega real al consumidor.
 - Las reservas antiguas, creadas antes del control de inventario, mantienen `inventario_descontado=false` y no devuelven stock al cancelarse.
 
 ## Entrega

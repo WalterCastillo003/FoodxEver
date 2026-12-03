@@ -69,7 +69,7 @@ public class CuentaEstablecimientoService {
 
         boolean correoEnviado = mailService.enviarActivacion(
                 responsable.getCorreo(), responsable.getNombre(), guardado.getNombre(), token);
-        return new ResultadoCuentaEstablecimiento(guardado, correoEnviado, true);
+        return new ResultadoCuentaEstablecimiento(guardado, correoEnviado, true, mailService.isModoPrueba());
     }
 
     /** Crea o reenvía el enlace de activación de un negocio que ya estaba registrado. */
@@ -104,7 +104,7 @@ public class CuentaEstablecimientoService {
         establecimientoRepository.save(establecimiento);
         boolean correoEnviado = mailService.enviarActivacion(
                 responsable.getCorreo(), responsable.getNombre(), establecimiento.getNombre(), token);
-        return new ResultadoCuentaEstablecimiento(establecimiento, correoEnviado, cuentaCreada);
+        return new ResultadoCuentaEstablecimiento(establecimiento, correoEnviado, cuentaCreada, mailService.isModoPrueba());
     }
 
     @Transactional(readOnly = true)

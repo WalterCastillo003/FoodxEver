@@ -28,15 +28,18 @@ public class EstablecimientoController {
     private final CuentaEstablecimientoService cuentaEstablecimientoService;
     private final ProductoService productoService;
     private final ReservaService reservaService;
+    private final com.foodxever.service.CuentaEstablecimientoMailService cuentaMailService;
 
     public EstablecimientoController(EstablecimientoService establecimientoService, UsuarioService usuarioService,
                                      CuentaEstablecimientoService cuentaEstablecimientoService,
-                                     ProductoService productoService, ReservaService reservaService) {
+                                     ProductoService productoService, ReservaService reservaService,
+                                     com.foodxever.service.CuentaEstablecimientoMailService cuentaMailService) {
         this.establecimientoService = establecimientoService;
         this.usuarioService = usuarioService;
         this.cuentaEstablecimientoService = cuentaEstablecimientoService;
         this.productoService = productoService;
         this.reservaService = reservaService;
+        this.cuentaMailService = cuentaMailService;
     }
 
     @GetMapping("/mi-panel")
@@ -90,12 +93,17 @@ public class EstablecimientoController {
             ResultadoCuentaEstablecimiento resultado = cuentaEstablecimientoService
                     .crearEstablecimientoConCuenta(establecimiento);
             redirect.addFlashAttribute("mensaje", "El establecimiento y su cuenta responsable se crearon correctamente.");
-            if (resultado.correoEnviado()) {
+            if (resultado.correoEnviado() && resultado.envioPrueba()) {
+                redirect.addFlashAttribute("correoInfo", "Resend aceptó el correo de PRUEBA y lo envió al buzón de RESEND_TEST_RECIPIENT ("
+                        + cuentaEstablecimientoServiceDestinatarioPrueba() + "). El destinatario real previsto es "
+                        + resultado.establecimiento().getCorreo() + ". El enlace está dentro del mensaje de prueba; no se entregó al responsable. "
+                        + "Para envíos reales, verifica un dominio en Resend y desactiva RESEND_TEST_MODE.");
+            } else if (resultado.correoEnviado()) {
                 redirect.addFlashAttribute("correoInfo", "Se envió un enlace de activación a "
                         + resultado.establecimiento().getCorreo() + ". El enlace vence en 24 horas.");
             } else {
-                redirect.addFlashAttribute("advertenciaCorreo", "La cuenta quedó creada, pero no se pudo enviar el enlace. "
-                        + "Configura MAIL_ENABLED, MAIL_USERNAME, MAIL_PASSWORD y MAIL_FROM; luego usa la opción de reenviar activación.");
+                redirect.addFlashAttribute("advertenciaCorreo", "La cuenta quedó creada, pero Resend no aceptó el correo. "
+                        + "Revisa MAIL_ENABLED, RESEND_API_KEY, RESEND_FROM y RESEND_TEST_RECIPIENT en Railway; luego reenvía la activación.");
             }
             return "redirect:/establecimientos";
         } catch (IllegalArgumentException ex) {
@@ -110,12 +118,16 @@ public class EstablecimientoController {
     public String crearOReenviarCuenta(@PathVariable Long id, RedirectAttributes redirect) {
         try {
             ResultadoCuentaEstablecimiento resultado = cuentaEstablecimientoService.crearOReenviarCuenta(id);
-            if (resultado.correoEnviado()) {
+            if (resultado.correoEnviado() && resultado.envioPrueba()) {
+                redirect.addFlashAttribute("correoInfo", "Resend aceptó el correo de PRUEBA y lo envió al buzón de RESEND_TEST_RECIPIENT ("
+                        + cuentaEstablecimientoServiceDestinatarioPrueba() + "). El destinatario real previsto es "
+                        + resultado.establecimiento().getPropietarioRef().getCorreo() + ". No se entregó al responsable: verifica un dominio para envíos reales.");
+            } else if (resultado.correoEnviado()) {
                 redirect.addFlashAttribute("correoInfo", "Se envió el enlace de activación a "
                         + resultado.establecimiento().getPropietarioRef().getCorreo() + ". El enlace vence en 24 horas.");
             } else {
-                redirect.addFlashAttribute("advertenciaCorreo", "La cuenta quedó preparada, pero no se envió el correo. "
-                        + "Revisa la configuración SMTP y vuelve a usar esta opción para enviar un enlace nuevo.");
+                redirect.addFlashAttribute("advertenciaCorreo", "La cuenta quedó preparada, pero Resend no aceptó el correo. "
+                        + "Revisa MAIL_ENABLED, RESEND_API_KEY, RESEND_FROM y RESEND_TEST_RECIPIENT; luego vuelve a usar esta opción.");
             }
         } catch (IllegalArgumentException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());
@@ -164,6 +176,11 @@ public class EstablecimientoController {
         model.addAttribute("establecimientos", establecimientos);
         model.addAttribute("busqueda", nombre);
         return "establecimientos";
+    }
+
+    private String cuentaEstablecimientoServiceDestinatarioPrueba() {
+        String destinatario = cuentaMailService.getDestinatarioPrueba();
+        return destinatario == null || destinatario.isBlank() ? "no configurado" : destinatario;
     }
 
     private Usuario usuario(Authentication authentication) {

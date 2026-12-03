@@ -6,6 +6,7 @@ import com.foodxever.model.Establecimiento;
 public record ResultadoCuentaEstablecimiento(
         Establecimiento establecimiento,
         boolean correoEnviado,
-        boolean cuentaCreada
+        boolean cuentaCreada,
+        boolean envioPrueba
 ) {
 }
